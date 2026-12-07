@@ -452,13 +452,27 @@
         <div class="p-4 sm:p-5 space-y-4">
           <!-- Detected Pattern Title & Technical Cause -->
           <div class="border-l-4 border-euroYellow pl-3.5">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Anomalie / État détecté</div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Anomalie / État détecté</div>
+              <span id="diagnosticEngineBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">Diagnostic Terrain</span>
+            </div>
             <h3 id="patternTitle" class="text-xl sm:text-2xl font-black text-euroNavy mt-0.5 leading-tight">
               Usure en facettes / dents de scie
             </h3>
             <p id="technicalCause" class="text-sm text-slate-700 font-medium mt-1.5 leading-relaxed">
               Défaut de parallélisme sur l'essieu directeur ou jeu mécanique (rotules / amortisseurs) provoquant une rippe latérale à chaque tour de roue.
             </p>
+
+            <!-- Quick CT Override Bar (Adjust anomaly on the spot if offline or refining AI reading) -->
+            <div class="mt-3 pt-2.5 border-t border-slate-200 no-print">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Ajuster le constat visuel (si hors-ligne ou précision terrain) :</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyManualProfile('surgonflage')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Surgonflage (Centre)</button>
+                <button type="button" onclick="applyManualProfile('sous_gonflage')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Sous-gonflage (2 Épaules)</button>
+                <button type="button" onclick="applyManualProfile('facettes')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Facettes / Parallélisme</button>
+                <button type="button" onclick="applyManualProfile('recreusage')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Recreusage (3,5 mm)</button>
+              </div>
+            </div>
           </div>
 
           <!-- Depth & Legal Status Metrics Grid -->
@@ -1324,8 +1338,8 @@
 
       // Telemetry progress messages
       const steps = [
-        'Détection des rainures principales...',
-        'Analyse géométrie épaules & bande centrale...',
+        'Comparaison hauteur centre vs épaules...',
+        'Détection usure pression / parallélisme...',
         'Calcul potentiel recreusage & gains TCO...'
       ];
       let stepIdx = 0;
@@ -1335,36 +1349,50 @@
         scanTelemetryText.textContent = steps[stepIdx];
       }, 650);
 
-      let resolvedDiagnostic = presetProfile;
+      let resolvedDiagnostic = presetProfile ? { ...presetProfile, engineSource: 'Cas Terrain Préréglé' } : null;
       const userApiKey = getStoredApiKey();
+      let apiErrorReason = '';
 
-      // If user uploaded a real photo and configured a Gemini API key, call Gemini 2.5 Flash Vision
+      // If user uploaded a real photo and configured a Gemini API key, call Gemini Vision
       if (!resolvedDiagnostic && imagePayload && userApiKey) {
         try {
           const aiResult = await analyzeTireWithGemini(imagePayload.base64, imagePayload.mimeType, userApiKey);
-          if (aiResult) {
-            resolvedDiagnostic = aiResult;
+          if (aiResult && !aiResult.error) {
+            resolvedDiagnostic = { ...aiResult, engineSource: 'Analyse Vision IA Gemini' };
+          } else if (aiResult && aiResult.error) {
+            apiErrorReason = aiResult.error;
           }
         } catch (err) {
-          // Silent fallback to field heuristic engine
+          apiErrorReason = 'Erreur réseau API';
         }
       }
 
       // Fallback if offline or no API key configured (Smart Field Demo Mode)
       if (!resolvedDiagnostic) {
-        // Choose realistic default based on selected axle
         const axle = document.getElementById('axleSelect').value;
-        if (axle.includes('Directeur')) {
-          resolvedDiagnostic = { ...DIAGNOSTIC_PROFILES.facettes };
-        } else if (axle.includes('Remorque')) {
-          resolvedDiagnostic = { ...DIAGNOSTIC_PROFILES.recreusage };
+        let fallbackBase = DIAGNOSTIC_PROFILES.surgonflage;
+        if (axle.includes('Remorque')) {
+          fallbackBase = DIAGNOSTIC_PROFILES.recreusage;
+        } else if (axle.includes('Moteur')) {
+          fallbackBase = DIAGNOSTIC_PROFILES.sous_gonflage;
         } else {
-          resolvedDiagnostic = { ...DIAGNOSTIC_PROFILES.sous_gonflage };
+          fallbackBase = DIAGNOSTIC_PROFILES.facettes;
+        }
+
+        const reasonLabel = !userApiKey
+          ? 'Mode Terrain (sans clé API — ajustez ci-dessous si besoin)'
+          : `Mode Terrain (repli API : ${apiErrorReason || 'indisponible'})`;
+
+        resolvedDiagnostic = { ...fallbackBase, engineSource: reasonLabel };
+        if (!userApiKey) {
+          showToast('Aucune clé API configurée : mode terrain actif (ajustable en 1 clic)');
+        } else if (apiErrorReason) {
+          showToast(`Erreur clé API (${apiErrorReason}) — Bascule en mode terrain`);
         }
       }
 
-      // Ensure minimum scan visual feedback (1.6s)
-      await new Promise(resolve => setTimeout(resolve, 1600));
+      // Ensure minimum scan visual feedback (1.4s)
+      await new Promise(resolve => setTimeout(resolve, 1400));
       clearInterval(stepTimer);
 
       // Update scanner HUD to "Completed"
@@ -1377,21 +1405,40 @@
       renderDiagnosticCard(resolvedDiagnostic);
     }
 
-    // 7. Real Gemini API Vision Call with Exponential Backoff & Structured JSON Output
-    // 6. Real Gemini API Vision Call with Exponential Backoff & Structured JSON Output
+    // Allow CT to switch diagnostic profile on the spot (for offline use or visual confirmation)
+    function applyManualProfile(profileKey) {
+      const base = DIAGNOSTIC_PROFILES[profileKey];
+      if (!base) return;
+      renderDiagnosticCard({
+        ...base,
+        engineSource: 'Constat visuel validé par CT'
+      });
+      showToast(`Diagnostic mis à jour : ${base.patternTitle}`);
+    }
+
+    // 6. Real Gemini API Vision Call with Strict Tread Profile Inspection (Center vs Shoulders vs Sawtooth)
     async function analyzeTireWithGemini(base64Data, mimeType, apiKey) {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const axleContext = document.getElementById('axleSelect').value;
       const systemPrompt = `Tu es un expert technique pneumatique Poids Lourds (VI) chez Euromaster France.
-Analyse la photo de bande de roulement de pneu poids lourd fournie (essieu : ${axleContext}) et retourne un diagnostic technique précis en français au format JSON strict.
+Analyse attentivement la photo de bande de roulement de pneu poids lourd fournie (essieu : ${axleContext}) en inspectant méthodiquement les 3 zones transversales (épaule gauche, bande centrale, épaule droite) AVANT de poser ton diagnostic :
+
+1. SURGONFLAGE (Usure bande centrale) : Les pavés du CENTRE de la bande de roulement sont nettement plus lisses/usés (rainures centrales peu profondes) que les deux épaules extérieures qui conservent une bonne hauteur de gomme et des arêtes vives.
+   -> Prestation Euromaster obligatoire : "Ajustement Abaques Charge + Contrôle Pression" (NE PAS proposer de géométrie pour un surgonflage).
+2. SOUS-GONFLAGE (Usure des 2 épaules) : Les DEUX bords extérieurs (épaules gauche et droite) sont usés/arrondis alors que le centre est encore haut.
+   -> Prestation Euromaster obligatoire : "Mise à pression + Contrôle Valves / Étanchéité".
+3. USURE EN FACETTES / DENTS DE SCIE / UNILATÉRALE (Parallélisme / Géométrie) : Usure asymétrique d'un seul côté ou pavés usés en escalier / dents de scie (rippe latérale).
+   -> Prestation Euromaster obligatoire : "Géométrie Laser PL + Permutation".
+4. ÉLIGIBLE RECREUSAGE : Usure régulière et homogène sur toute la largeur avec une profondeur résiduelle entre 3,0 et 4,5 mm.
+   -> Prestation Euromaster obligatoire : "Recreusage sur Parc (Atelier Mobile VI)".
+
 Règles métier Euromaster VI :
 - Seuil légal PL en France : 1,0 mm (Code de la route R314-1).
-- Seuil optimal de recreusage (carcasse Regroovable) : 3,0 à 4,0 mm.
-- Prestations Euromaster VI : "Géométrie Laser PL + Permutation", "Recreusage sur Parc (Atelier Mobile VI)", "Mise à pression + Contrôle Valves / Étanchéité", ou "Rechapage Remix Michelin / Remplacement".
-- Base économique : 550 € par pneu PL, 120 000 km/an, 35 L/100 km.`;
+- Base économique : 550 € par pneu PL, 120 000 km/an, 35 L/100 km.
+- Formule l'argumentaire CAP (Constat, Avantage, Preuve) en français, concret et prêt à dire au chef de parc.`;
 
-      const userPrompt = "Analyse cette bande de roulement de pneu poids lourd : identifie le type d'usure, estime la profondeur de gomme restante en mm, indique la préconisation Euromaster et formule un argumentaire CAP (Constat, Avantage, Preuve) prêt à dire au chef de parc.";
+      const userPrompt = "Observe attentivement la hauteur de gomme au centre par rapport aux deux épaules sur cette photo de pneu poids lourd. Identifie l'anomalie réelle (surgonflage central, sous-gonflage des 2 épaules, usure en facettes/géométrie ou usure régulière éligible recreusage) et génère le diagnostic JSON.";
 
       const payload = {
         contents: [
@@ -1443,6 +1490,7 @@ Règles métier Euromaster VI :
       };
 
       const delays = [1000, 2000, 4000];
+      let lastError = 'Erreur inconnue';
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
           const response = await fetch(apiUrl, {
@@ -1452,15 +1500,18 @@ Règles métier Euromaster VI :
           });
 
           if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+            lastError = response.status === 400 || response.status === 403 ? 'Clé API invalide' : `HTTP ${response.status}`;
+            throw new Error(lastError);
           }
 
           const result = await response.json();
           const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!rawJsonText) return null;
+          if (!rawJsonText) {
+            lastError = 'Réponse IA vide';
+            return { error: lastError };
+          }
 
           const parsed = JSON.parse(rawJsonText);
-          // Map severity styling
           let severityColor = 'bg-amber-600 text-white';
           let legalStatusClass = 'text-amber-700';
           if (parsed.severityLevel === 'CRITICAL') {
@@ -1471,7 +1522,6 @@ Règles métier Euromaster VI :
             legalStatusClass = 'text-emerald-700';
           }
 
-          // Clamp numerical economics within realistic truck tire bounds
           const safeDepth = Math.max(0.5, Math.min(13.0, Number(parsed.remainingDepthMm) || 4.0));
           const safeFuelPct = Math.max(0.001, Math.min(0.01, Number(parsed.fuelSavingPctPerTire) || 0.004));
           const safeKmGain = Math.max(5000, Math.min(45000, Number(parsed.kmGainPerTire) || 25000));
@@ -1500,11 +1550,11 @@ Règles métier Euromaster VI :
           if (attempt < delays.length) {
             await new Promise(res => setTimeout(res, delays[attempt]));
           } else {
-            return null;
+            return { error: lastError };
           }
         }
       }
-      return null;
+      return { error: lastError };
     }
 
     // 8. Render Diagnostic Card UI
@@ -1513,6 +1563,7 @@ Règles métier Euromaster VI :
 
       const diagnosticSection = document.getElementById('diagnosticSection');
       const severityBadge = document.getElementById('severityBadge');
+      const diagnosticEngineBadge = document.getElementById('diagnosticEngineBadge');
       const patternTitle = document.getElementById('patternTitle');
       const technicalCause = document.getElementById('technicalCause');
       const remainingDepthValue = document.getElementById('remainingDepthValue');
@@ -1527,6 +1578,10 @@ Règles métier Euromaster VI :
 
       severityBadge.textContent = diag.severityLabel;
       severityBadge.className = `px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow ${diag.severityColor}`;
+
+      if (diagnosticEngineBadge) {
+        diagnosticEngineBadge.textContent = diag.engineSource || 'Diagnostic Terrain';
+      }
 
       patternTitle.textContent = diag.patternTitle;
       technicalCause.textContent = diag.technicalCause;
