@@ -381,13 +381,13 @@
           <div class="p-3 bg-euroNavyDark flex items-center justify-center gap-3">
             <button type="button" onclick="captureInAppPhoto()" class="flex-1 bg-euroYellow hover:bg-euroYellowDark active:scale-95 text-euroNavy font-black text-sm py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <div class="p-3 bg-euroNavyDark flex items-center justify-center">
+            <button type="button" onclick="captureInAppPhoto()" class="w-full bg-euroYellow hover:bg-euroYellowDark active:scale-95 text-euroNavy font-black text-base py-3.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2.5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="9" />
                 <circle cx="12" cy="12" r="4" fill="currentColor" />
               </svg>
               <span>CAPTURER LE PNEU</span>
-            </button>
-            <button type="button" onclick="fallbackNativeCamera()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs py-3 px-3 rounded-xl">
-              Caméra Tel.
             </button>
           </div>
         </div>
@@ -850,11 +850,11 @@
         <div class="grid grid-cols-12 gap-4 items-stretch">
           <!-- Left Column: Photo with Shoulder Zone Markers -->
           <div class="col-span-5 bg-slate-900 rounded-xl border-2 border-euroNavy overflow-hidden flex flex-col justify-between shadow-sm">
-            <div class="relative flex-1 min-h-[225px] flex items-center justify-center bg-slate-950">
-              <img id="printPreviewImage" src="" alt="Bande de roulement" class="w-full h-full max-h-[245px] object-contain" />
-              <div class="absolute inset-x-3 inset-y-2 border border-euroYellow/55 rounded grid grid-cols-3 pointer-events-none">
-                <div class="border-r border-euroYellow/45"></div>
-                <div class="border-r border-euroYellow/45"></div>
+            <div class="relative flex-1 min-h-[210px] flex items-center justify-center bg-slate-950 overflow-hidden">
+              <img id="printPreviewImage" src="" alt="Bande de roulement" class="w-full h-full max-h-[245px] object-cover" />
+              <div class="absolute inset-x-3 inset-y-2 border border-euroYellow/65 rounded grid grid-cols-3 pointer-events-none">
+                <div class="border-r border-euroYellow/50"></div>
+                <div class="border-r border-euroYellow/50"></div>
                 <div></div>
               </div>
             </div>
@@ -1197,27 +1197,36 @@
 
     function captureInAppPhoto() {
       const videoEl = document.getElementById('cameraVideoFeed');
-      if (!videoEl || !videoEl.videoWidth) return;
+      if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return;
 
-      const maxDim = 1024;
-      let width = videoEl.videoWidth;
-      let height = videoEl.videoHeight;
-      if (width > maxDim || height > maxDim) {
-        if (width > height) {
-          height = Math.round((height * maxDim) / width);
-          width = maxDim;
-        } else {
-          width = Math.round((width * maxDim) / height);
-          height = maxDim;
-        }
+      // Crop the exact visible 4:3 viewfinder area (matching object-cover preview)
+      const vw = videoEl.videoWidth;
+      const vh = videoEl.videoHeight;
+      const targetAspect = 4 / 3;
+      const videoAspect = vw / vh;
+
+      let sx = 0;
+      let sy = 0;
+      let sWidth = vw;
+      let sHeight = vh;
+
+      if (videoAspect > targetAspect) {
+        sWidth = Math.round(vh * targetAspect);
+        sx = Math.round((vw - sWidth) / 2);
+      } else if (videoAspect < targetAspect) {
+        sHeight = Math.round(vw / targetAspect);
+        sy = Math.round((vh - sHeight) / 2);
       }
 
+      const outWidth = 960;
+      const outHeight = 720;
+
       const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
+      canvas.width = outWidth;
+      canvas.height = outHeight;
       const ctx = canvas.getContext('2d');
-      ctx.drawImage(videoEl, 0, 0, width, height);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      ctx.drawImage(videoEl, sx, sy, sWidth, sHeight, 0, 0, outWidth, outHeight);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
 
       closeInAppCamera();
       document.querySelectorAll('.preset-btn').forEach(btn => {
