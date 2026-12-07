@@ -813,24 +813,73 @@
      */
 
     // 1. State Management
+    const STORAGE_KEY_AUTH = 'euromaster_scan_vi_unlocked_v1';
+    const STORAGE_KEY_DRAFT = 'euromaster_scan_vi_draft_v1';
     let currentDiagnostic = null;
     let deferredInstallPrompt = null;
+    let currentObjectUrl = null;
+
     // Initialize Lock Screen, PWA Icons, Dynamic Web Manifest, Install Prompt, Live Fuel Average & Default TNPF Diagnostic on load
     window.addEventListener('DOMContentLoaded', () => {
       initAccessLock();
       initPwaManifestAndIcons();
       checkStandaloneMode();
-      // Load initial diagnostic so CT can immediately adjust depth & parameters even before taking a photo
-      renderDiagnosticCard({ ...DIAGNOSTIC_PROFILES.bavures });
+      // Restore draft state if Android/MIUI reloaded the tab after opening the camera
+      restoreFieldDraft();
       // Fetch real-time national average Gazole (B7) price in France at app launch
       fetchLiveFrenchDieselAverage();
     });
+
+    // Save/Restore field inputs in sessionStorage to survive mobile camera tab reloads
+    function saveFieldDraft() {
+      try {
+        const draft = {
+          clientName: document.getElementById('clientNameInput')?.value || '',
+          plate: document.getElementById('plateInput')?.value || '',
+          axle: document.getElementById('axleSelect')?.value || 'Essieu Directeur (AV)',
+          profileId: currentDiagnostic?.id || 'bavures',
+          depthMm: currentDiagnostic?.remainingDepthMm || 4.8,
+          tireCount: document.getElementById('tireCountSlider')?.value || 2,
+          annualKm: document.getElementById('paramAnnualKm')?.value || 120000,
+          fuelConso: document.getElementById('paramFuelConso')?.value || 35
+        };
+        sessionStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draft));
+      } catch (e) {}
+    }
+
+    function restoreFieldDraft() {
+      let restored = false;
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY_DRAFT);
+        if (raw) {
+          const draft = JSON.parse(raw);
+          if (draft.clientName) document.getElementById('clientNameInput').value = draft.clientName;
+          if (draft.plate) document.getElementById('plateInput').value = draft.plate;
+          if (draft.axle) document.getElementById('axleSelect').value = draft.axle;
+          if (draft.tireCount) document.getElementById('tireCountSlider').value = draft.tireCount;
+          if (draft.annualKm) document.getElementById('paramAnnualKm').value = draft.annualKm;
+          if (draft.fuelConso) document.getElementById('paramFuelConso').value = draft.fuelConso;
+
+          const baseProfile = DIAGNOSTIC_PROFILES[draft.profileId] || DIAGNOSTIC_PROFILES.bavures;
+          const profileCopy = { ...baseProfile };
+          if (draft.depthMm) profileCopy.remainingDepthMm = Number(draft.depthMm);
+          renderDiagnosticCard(profileCopy);
+          restored = true;
+        }
+      } catch (e) {}
+
+      if (!restored) {
+        renderDiagnosticCard({ ...DIAGNOSTIC_PROFILES.bavures });
+      }
+    }
 
     // Access Lock Screen Logic (Accepted variations of 'CT ERM' for mobile keyboard resilience)
     function initAccessLock() {
       let isUnlocked = false;
       try {
-        isUnlocked = localStorage.getItem(STORAGE_KEY_AUTH) === 'true';
+        isUnlocked =
+          localStorage.getItem(STORAGE_KEY_AUTH) === 'true' ||
+          sessionStorage.getItem(STORAGE_KEY_AUTH) === 'true';
       } catch (e) {
         isUnlocked = false;
       }
@@ -862,11 +911,12 @@
       const normalized = normalizeAccessCode(input.value);
       // Matches 'CT ERM', 'ct erm', 'CT-ERM', 'CTERM'
       if (normalized === 'CTERM') {
-        if (rememberCheckbox && rememberCheckbox.checked) {
-          try {
+        try {
+          sessionStorage.setItem(STORAGE_KEY_AUTH, 'true');
+          if (rememberCheckbox && rememberCheckbox.checked) {
             localStorage.setItem(STORAGE_KEY_AUTH, 'true');
-          } catch (e) {}
-        }
+          }
+        } catch (e) {}
         input.value = '';
         clearLockError();
         document.getElementById('accessLockScreen').classList.add('hidden');
@@ -917,6 +967,7 @@
     function lockApplication() {
       try {
         localStorage.removeItem(STORAGE_KEY_AUTH);
+        sessionStorage.removeItem(STORAGE_KEY_AUTH);
       } catch (e) {}
       clearLockError();
       const input = document.getElementById('accessPasswordInput');
@@ -929,63 +980,67 @@
       document.getElementById('accessLockScreen').classList.remove('hidden');
       showToast('Application verrouillée');
     }
+    // 4. Handle Camera Capture or File Upload (Memory-safe lightweight resize for Android/Xiaomi cameras)
+    function handleImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
 
-    // Generate high-contrast Euromaster Scan VI PNG icons & attach Web App Manifest dynamically
-    function initPwaManifestAndIcons() {
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
+      // Save current form state before processing image
+      saveFieldDraft();
+
+      // Clear preset highlights
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.remove('border-euroNavy', 'bg-blue-50', 'ring-2', 'ring-euroYellow');
+        btn.classList.add('border-slate-200', 'bg-slate-50');
       });
 
-      const svgIcon = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-          <rect width="512" height="512" rx="112" fill="#002B5C"/>
-          <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#FFDD00" stroke-width="14"/>
-          <rect x="136" y="76" width="240" height="360" rx="44" fill="#0F172A" stroke="#94A3B8" stroke-width="10"/>
-          <path d="M180 110v292M256 110v292M332 110v292" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
-          <path d="M142 155l38 22M142 225l38 22M142 295l38 22M370 155l-38 22M370 225l-38 22M370 295l-38 22" stroke="#64748B" stroke-width="12" stroke-linecap="round"/>
-          <rect x="76" y="244" width="360" height="16" rx="8" fill="#FFDD00"/>
-          <rect x="296" y="336" width="144" height="84" rx="22" fill="#FFDD00" stroke="#002B5C" stroke-width="8"/>
-          <text x="368" y="395" fill="#002B5C" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="900" text-anchor="middle">VI</text>
-        </svg>
-      `;
-      const svgDataUrl = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgIcon);
+      // Use lightweight ObjectURL + canvas downscale (max 1280px) to avoid mobile RAM crash on 12MP photos
+      if (currentObjectUrl) {
+        try { URL.revokeObjectURL(currentObjectUrl); } catch (e) {}
+      }
+      const rawUrl = URL.createObjectURL(file);
+      currentObjectUrl = rawUrl;
 
       const img = new Image();
       img.onload = function () {
-        const icon192 = renderCanvasPng(img, 192);
-        const icon512 = renderCanvasPng(img, 512);
-
-        const appleLink = document.getElementById('appleTouchIconLink');
-        const favLink = document.getElementById('faviconLink');
-        const modalPreview = document.getElementById('installModalIconPreview');
-        if (appleLink) appleLink.href = icon192;
-        if (favLink) favLink.href = icon192;
-        if (modalPreview) modalPreview.src = icon192;
-
-        const manifestObj = {
-          name: 'Euromaster Scan VI — Diagnostic PL',
-          short_name: 'Scan VI',
-          description: 'Diagnostic bande de roulement Poids Lourds et calculateur de gains TCO Euromaster.',
-          start_url: './',
-          display: 'standalone',
-          orientation: 'portrait',
-          background_color: '#002B5C',
-          theme_color: '#002B5C',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-
         try {
-          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-          const manifestUrl = URL.createObjectURL(manifestBlob);
-          const manifestLink = document.getElementById('pwaManifestLink');
-          if (manifestLink) manifestLink.href = manifestUrl;
-        } catch (e) {
-          // Fallback if Blob URL is restricted
+          const maxDim = 1280;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          URL.revokeObjectURL(rawUrl);
+          currentObjectUrl = null;
+          displayCapturedPhoto(optimizedDataUrl, 'Photo Pneu Terrain');
+        } catch (err) {
+          displayCapturedPhoto(rawUrl, 'Photo Pneu Terrain');
         }
+
+        // Reset input value so taking another photo immediately works cleanly
+        event.target.value = '';
+        showToast('Photo enregistrée — Sélectionnez l’usure TNPF et les mm restants');
+        const diagSection = document.getElementById('diagnosticSection');
+        if (diagSection) diagSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      img.onerror = function () {
+        displayCapturedPhoto(rawUrl, 'Photo Pneu Terrain');
+        event.target.value = '';
+      };
+      img.src = rawUrl;
+    }
       };
       img.src = svgDataUrl;
     }
@@ -1373,7 +1428,16 @@
       const base = DIAGNOSTIC_PROFILES[profileKey];
       if (!base) return;
       renderDiagnosticCard({ ...base });
+      saveFieldDraft();
       showToast(`Profil TNPF : ${base.patternTitle}`);
+    }
+
+    function handleDepthSliderChange() {
+      if (!currentDiagnostic) return;
+      const newDepth = parseFloat(document.getElementById('depthMmSlider').value) || 1.0;
+      currentDiagnostic.remainingDepthMm = newDepth;
+      updateDepthDisplay(newDepth);
+      saveFieldDraft();
     }
 
     function handleDepthSliderChange() {
@@ -1515,6 +1579,7 @@
 
       document.getElementById('kpiTotalGain').textContent = `+ ${totalGainEur.toLocaleString('fr-FR')} €`;
       document.getElementById('kpiFormulaSummary').textContent = `Calculé sur ${econ.annualKmPerTruck.toLocaleString('fr-FR')} km/an (conso ${econ.fuelConsumptionL100.toString().replace('.', ',')} L/100 km à ${econ.fuelPriceEurPerL.toFixed(2).replace('.', ',')} €/L HT).`;
+      saveFieldDraft();
     }
 
     // 9. Clipboard & Client Summary Report Functions
