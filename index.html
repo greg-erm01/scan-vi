@@ -1436,27 +1436,6 @@
       renderDiagnosticCard({ ...profile });
     }
 
-    // 4. Handle Camera Capture or File Upload (Pure visual capture without AI)
-    // Duplicate handleImageUpload removed — using memory-safe version above
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      // Clear preset highlights
-      document.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.classList.remove('border-euroNavy', 'bg-blue-50', 'ring-2', 'ring-euroYellow');
-        btn.classList.add('border-slate-200', 'bg-slate-50');
-      });
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        displayCapturedPhoto(e.target.result, 'Photo Pneu Terrain');
-        showToast('Photo enregistrée — Sélectionnez l’usure TNPF et les mm restants');
-        const diagSection = document.getElementById('diagnosticSection');
-        if (diagSection) diagSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      };
-      reader.readAsDataURL(file);
-    }
-
     // 5. Display Photo / Schema Preview cleanly without AI overlay
     function displayCapturedPhoto(imageSrc, sourceLabel) {
       const scannerSection = document.getElementById('scannerSection');
@@ -1488,13 +1467,6 @@
       currentDiagnostic.remainingDepthMm = newDepth;
       updateDepthDisplay(newDepth);
       saveFieldDraft();
-    }
-
-    function handleDepthSliderChange() {
-      if (!currentDiagnostic) return;
-      const newDepth = parseFloat(document.getElementById('depthMmSlider').value) || 1.0;
-      currentDiagnostic.remainingDepthMm = newDepth;
-      updateDepthDisplay(newDepth);
     }
 
     function adjustDepthMm(delta) {
