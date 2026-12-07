@@ -344,38 +344,54 @@
         <!-- 4 Quick Demo Presets -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Ou tester un cas terrain (Démonstration rapide) :</p>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Ou tester un cas terrain officiel TNPF (Démonstration rapide) :</p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button type="button" onclick="selectPreset('facettes')" id="preset-facettes" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-3">
-              <span class="w-7 h-7 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <button type="button" onclick="selectPreset('bavures')" id="preset-bavures" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
               <div>
-                <div class="font-extrabold text-sm text-euroNavy leading-snug">Usure en facettes / parallélisme</div>
-                <div class="text-xs text-slate-600 font-medium mt-0.5">Essieu directeur • Rippe latérale</div>
+                <div class="font-extrabold text-xs sm:text-sm text-euroNavy leading-snug">Usure croissante avec bavures</div>
+                <div class="text-[11px] text-slate-600 font-medium mt-0.5">TNPF • Parallélisme / Ripage</div>
               </div>
             </button>
 
-            <button type="button" onclick="selectPreset('sous_gonflage')" id="preset-sous_gonflage" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-3">
-              <span class="w-7 h-7 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <button type="button" onclick="selectPreset('ronde')" id="preset-ronde" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
               <div>
-                <div class="font-extrabold text-sm text-euroNavy leading-snug">Sous-gonflage épaules</div>
-                <div class="text-xs text-slate-600 font-medium mt-0.5">Usure des 2 bords • Surconsommation</div>
+                <div class="font-extrabold text-xs sm:text-sm text-euroNavy leading-snug">Usure « ronde » (2 épaules)</div>
+                <div class="text-[11px] text-slate-600 font-medium mt-0.5">TNPF • Sous-gonflage / Surcharge</div>
               </div>
             </button>
 
-            <button type="button" onclick="selectPreset('recreusage')" id="preset-recreusage" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-3">
-              <span class="w-7 h-7 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <button type="button" onclick="selectPreset('creux')" id="preset-creux" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
               <div>
-                <div class="font-extrabold text-sm text-euroNavy leading-snug">Pneu à 3,5 mm éligible recreusage</div>
-                <div class="text-xs text-slate-600 font-medium mt-0.5">Carcasse Regroovable • Gain +25 % km</div>
+                <div class="font-extrabold text-xs sm:text-sm text-euroNavy leading-snug">Usure en creux / au centre</div>
+                <div class="text-[11px] text-slate-600 font-medium mt-0.5">TNPF • Surgonflage (Charge/Pression)</div>
               </div>
             </button>
 
-            <button type="button" onclick="selectPreset('surgonflage')" id="preset-surgonflage" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-3">
-              <span class="w-7 h-7 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+            <button type="button" onclick="selectPreset('dents_de_scie')" id="preset-dents_de_scie" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
               <div>
-                <div class="font-extrabold text-sm text-euroNavy leading-snug">Surgonflage centre</div>
-                <div class="text-xs text-slate-600 font-medium mt-0.5">Usure bande centrale • Perte adhérence</div>
+                <div class="font-extrabold text-xs sm:text-sm text-euroNavy leading-snug">Usure en dents de scie</div>
+                <div class="text-[11px] text-slate-600 font-medium mt-0.5">TNPF • Couples / Jumelage inégal</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectPreset('rail_rib')" id="preset-rail_rib" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">5</span>
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm text-euroNavy leading-snug">Usure « rail » / effondrement rib</div>
+                <div class="text-[11px] text-slate-600 font-medium mt-0.5">TNPF • Essieu porteur / Usure lente</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectPreset('recreusage')" id="preset-recreusage" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">6</span>
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm text-euroNavy leading-snug">Éligible Recreusage (3,5 mm)</div>
+                <div class="text-[11px] text-slate-600 font-medium mt-0.5">Carcasse Regroovable • Gain +25 %</div>
               </div>
             </button>
           </div>
@@ -461,15 +477,15 @@
             </h3>
             <p id="technicalCause" class="text-sm text-slate-700 font-medium mt-1.5 leading-relaxed">
               Défaut de parallélisme sur l'essieu directeur ou jeu mécanique (rotules / amortisseurs) provoquant une rippe latérale à chaque tour de roue.
-            </p>
-
-            <!-- Quick CT Override Bar (Adjust anomaly on the spot if offline or refining AI reading) -->
+            <!-- Quick CT Override Bar (Official TNPF Nomenclature) -->
             <div class="mt-3 pt-2.5 border-t border-slate-200 no-print">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Ajuster le constat visuel (si hors-ligne ou précision terrain) :</div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Référentiel TNPF — Ajuster le constat visuel si besoin :</div>
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="applyManualProfile('surgonflage')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Surgonflage (Centre)</button>
-                <button type="button" onclick="applyManualProfile('sous_gonflage')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Sous-gonflage (2 Épaules)</button>
-                <button type="button" onclick="applyManualProfile('facettes')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Facettes / Parallélisme</button>
+                <button type="button" onclick="applyManualProfile('creux')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Usure au centre (Surgonflage)</button>
+                <button type="button" onclick="applyManualProfile('ronde')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Usure « ronde » (Sous-gonflage)</button>
+                <button type="button" onclick="applyManualProfile('bavures')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Bord à bord + bavures (Géo)</button>
+                <button type="button" onclick="applyManualProfile('dents_de_scie')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Dents de scie (Jumelage/Couple)</button>
+                <button type="button" onclick="applyManualProfile('rail_rib')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Usure « rail » / rib</button>
                 <button type="button" onclick="applyManualProfile('recreusage')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Recreusage (3,5 mm)</button>
               </div>
             </div>
@@ -1070,13 +1086,14 @@
     }
 
     function clearApiKey() {
-      document.getElementById('geminiApiKeyInput').value = '';
       try {
         localStorage.removeItem(STORAGE_KEY_API);
       } catch (e) {}
+      const input = document.getElementById('geminiApiKeyInput');
+      if (input) input.value = '';
       refreshAiModeIndicator();
+      showToast('Clé API effacée — Mode Démonstration Terrain actif');
       closeSettingsModal();
-      showToast('Mode Démonstration Terrain activé');
     }
 
     function refreshAiModeIndicator() {
@@ -1093,66 +1110,80 @@
       }
     }
 
-    // Real Truck Tire Economics Constants (French Market VI)
+    // Economic Reference Constants (Heavy Commercial Vehicle France)
     const ECONOMICS = {
-      tirePriceEur: 550,        // Average premium truck tire price (€ HT)
-      annualKmPerTruck: 120000, // Average long-haul tractor annual mileage
-      fuelConsumptionL100: 35,  // Average 40T consumption (L/100 km)
-      fuelPriceEurPerL: 1.70,   // Average diesel price (€/L)
-      legalThresholdMm: 1.0     // French Code de la route art. R314-1
+      tirePriceEur: 550,
+      annualKmPerTruck: 120000,
+      fuelConsumptionL100: 35,
+      fuelPriceEurPerL: 1.70
     };
 
-    // High-contrast SVG illustrations encoded safely via encodeURIComponent for the 4 field presets
+    // High-contrast SVG illustrations encoded safely via encodeURIComponent for the 6 TNPF field presets
     function buildPresetSvgDataUri(type) {
       let treadDiagram = '';
       let badgeText = '';
       let subLabel = '';
 
-      if (type === 'facettes') {
-        badgeText = 'PROFIL : USURE EN FACETTES / DENTS DE SCIE';
-        subLabel = 'Rippe latérale essieu directeur (> 2 mm/m)';
+      if (type === 'bavures') {
+        badgeText = 'TNPF : USURE CROISSANTE D’UN BORD À L’AUTRE AVEC BAVURES';
+        subLabel = 'Ripage latéral • Défaut de parallélisme ou désalignement essieux';
         treadDiagram = `
-          <!-- Cross section showing sawtooth / uneven stepped wear -->
-          <path d="M140,120 L460,120 L470,210 L440,210 L440,165 L415,165 L415,210 L350,210 L350,155 L325,155 L325,210 L265,210 L265,160 L240,160 L240,210 L175,210 L175,148 L150,148 L150,210 L130,210 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <!-- Sawtooth wear slope highlight -->
-          <line x1="130" y1="215" x2="470" y2="195" stroke="#EF4444" stroke-width="5" stroke-dasharray="10,6"/>
-          <path d="M160,245 L210,235 M250,242 L300,232 M340,238 L390,228" stroke="#FFDD00" stroke-width="4" marker-end="url(#arrow)"/>
-          <text x="300" y="275" fill="#FFDD00" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="middle">RIPPE LATÉRALE &amp; ÉCAILLAGE PAVÉS</text>
+          <!-- Cross section showing progressive slope wear from one edge to the other -->
+          <path d="M135,120 L465,120 L470,182 L440,185 L440,150 L415,152 L415,188 L350,193 L350,155 L325,157 L325,196 L265,202 L265,160 L240,162 L240,205 L175,212 L175,165 L150,167 L150,215 L130,217 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <line x1="130" y1="222" x2="470" y2="186" stroke="#EF4444" stroke-width="5" stroke-dasharray="10,6"/>
+          <path d="M170,248 L230,240 M270,236 L330,228 M370,224 L430,216" stroke="#FFDD00" stroke-width="4" marker-end="url(#arrow)"/>
+          <text x="300" y="276" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">RIPAGE TRANSVERSAL &amp; BAVURES SUR ARÊTES</text>
         `;
-      } else if (type === 'sous_gonflage') {
-        badgeText = 'PROFIL : SOUS-GONFLAGE CHRONIQUE (-1,5 BAR)';
-        subLabel = 'Écrasement carcasse • Usure prononcée des 2 épaules';
+      } else if (type === 'ronde') {
+        badgeText = 'TNPF : USURE « RONDE » (DEUX ÉPAULES)';
+        subLabel = 'Pression insuffisante / Surcharge • Risque séparation interne';
         treadDiagram = `
           <!-- Bulging sidewalls and worn shoulders, cupped center -->
           <path d="M115,130 Q95,175 135,215 L185,215 L185,175 L210,175 L210,205 L285,205 L285,165 L315,165 L315,205 L390,205 L390,175 L415,175 L415,215 L465,215 Q505,175 485,130 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <!-- Red wear zones on both shoulders -->
           <rect x="125" y="195" width="65" height="22" rx="4" fill="#EF4444" opacity="0.85"/>
           <rect x="410" y="195" width="65" height="22" rx="4" fill="#EF4444" opacity="0.85"/>
-          <text x="300" y="265" fill="#FFDD00" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="middle">USURE DES 2 ÉPAULES + ÉCHAUFFEMENT (+18°C)</text>
+          <text x="300" y="265" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">USURE DES 2 ÉPAULES + ÉCHAUFFEMENT (+18°C)</text>
         `;
-      } else if (type === 'recreusage') {
+      } else if (type === 'creux') {
+        badgeText = 'TNPF : USURE EN CREUX OU AU CENTRE';
+        subLabel = 'Pression trop importante par rapport à la charge réelle';
+        treadDiagram = `
+          <!-- Crowned center wear -->
+          <path d="M145,130 L455,130 L460,192 L405,192 L405,155 L380,155 L380,204 L312,204 L312,184 L288,184 L288,204 L220,204 L220,155 L195,155 L195,192 L140,192 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="225" y="193" width="150" height="20" rx="4" fill="#EF4444" opacity="0.85"/>
+          <text x="300" y="258" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">SURGONFLAGE : BANDE CENTRALE LISSÉE</text>
+        `;
+      } else if (type === 'dents_de_scie') {
+        badgeText = 'TNPF : USURE EN DENTS DE SCIE (LONGITUDINALE)';
+        subLabel = 'Couples moteur/freineur ou écart de pression en jumelage';
+        treadDiagram = `
+          <!-- Longitudinal sawtooth tread blocks -->
+          <path d="M130,125 L470,125 L470,185 L405,212 L405,165 L380,165 L380,185 L312,212 L312,165 L288,165 L288,185 L220,212 L220,165 L195,165 L195,185 L130,212 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <polygon points="130,212 195,185 195,212" fill="#EF4444" opacity="0.8"/>
+          <polygon points="220,212 288,185 288,212" fill="#EF4444" opacity="0.8"/>
+          <polygon points="312,212 380,185 380,212" fill="#EF4444" opacity="0.8"/>
+          <text x="300" y="262" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">ARÊTE VIVE / ARÊTE USÉE SUR CHAQUE PAIN DE GOMME</text>
+        `;
+      } else if (type === 'rail_rib') {
+        badgeText = 'TNPF : USURE DITE « RAIL » / EFFONDREMENT RIB';
+        subLabel = 'Essieu non motorisé • Roulage autoroutier à usure lente';
+        treadDiagram = `
+          <!-- Localized circumferential rib collapse -->
+          <path d="M140,120 L460,120 L460,208 L405,208 L405,165 L380,165 L380,182 L312,182 L312,165 L288,165 L288,208 L220,208 L220,165 L195,165 L195,208 L140,208 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="312" y="182" width="68" height="26" rx="4" fill="#F59E0B" opacity="0.85"/>
+          <text x="300" y="262" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">EFFONDREMENT CIRCONFÉRENTIEL D’UN RIB</text>
+        `;
+      } else {
         badgeText = 'PROFIL : ÉLIGIBLE RECREUSAGE (3,5 MM)';
         subLabel = 'Carcasse REGROOVABLE • Sous-couche exploitable';
         treadDiagram = `
           <!-- Uniform wear at 3.5mm with dashed regrooving zone -->
           <path d="M140,115 L460,115 L460,200 L405,200 L405,175 L380,175 L380,200 L312,200 L312,175 L288,175 L288,200 L220,200 L220,175 L195,175 L195,200 L140,200 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <!-- Steel belt layer -->
           <rect x="155" y="132" width="290" height="10" fill="#64748B"/>
-          <!-- Dashed regrooving depth gain (+3.5mm) -->
           <rect x="195" y="152" width="25" height="23" fill="none" stroke="#FFDD00" stroke-width="3" stroke-dasharray="5,3"/>
           <rect x="288" y="152" width="24" height="23" fill="none" stroke="#FFDD00" stroke-width="3" stroke-dasharray="5,3"/>
           <rect x="380" y="152" width="25" height="23" fill="none" stroke="#FFDD00" stroke-width="3" stroke-dasharray="5,3"/>
           <text x="300" y="255" fill="#22C55E" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="middle">GAIN IMMÉDIAT : +3,5 MM DE SCULPTURE (+25% KM)</text>
-        `;
-      } else {
-        badgeText = 'PROFIL : SURGONFLAGE BANDE CENTRALE';
-        subLabel = 'Empreinte au sol réduite • Perte d’adhérence';
-        treadDiagram = `
-          <!-- Crowned center wear -->
-          <path d="M145,130 L455,130 L460,190 L405,190 L405,155 L380,155 L380,202 L312,202 L312,182 L288,182 L288,202 L220,202 L220,155 L195,155 L195,190 L140,190 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <!-- Red center wear highlight -->
-          <rect x="225" y="192" width="150" height="20" rx="4" fill="#EF4444" opacity="0.85"/>
-          <text x="300" y="255" fill="#FFDD00" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="middle">USURE CENTRALE PRÉMATURÉE &amp; FREINAGE ALLONGÉ</text>
         `;
       }
 
@@ -1165,7 +1196,7 @@
           </defs>
           <rect width="600" height="320" fill="#091322"/>
           <rect x="20" y="18" width="560" height="38" rx="8" fill="#002B5C" stroke="#FFDD00" stroke-width="2"/>
-          <text x="300" y="42" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="900" text-anchor="middle">${badgeText}</text>
+          <text x="300" y="42" fill="#FFDD00" font-family="Inter, sans-serif" font-size="14" font-weight="900" text-anchor="middle">${badgeText}</text>
           ${treadDiagram}
           <text x="300" y="302" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="13" font-weight="600" text-anchor="middle">${subLabel}</text>
         </svg>
@@ -1173,102 +1204,123 @@
       return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
-    // 2. Diagnostic Knowledge Base (4 Field Scenarios)
+    // 2. Diagnostic Knowledge Base Aligned with Official TNPF Poids Lourds Guide
     const DIAGNOSTIC_PROFILES = {
-      facettes: {
-        id: 'facettes',
-        patternTitle: 'Usure en facettes / dents de scie',
-        severityLabel: 'INTERVENTION PRIORITAIRE',
+      bavures: {
+        id: 'bavures',
+        patternTitle: 'Usure croissante d’un bord à l’autre avec bavures (TNPF)',
+        severityLabel: 'INTERVENTION GÉOMÉTRIE',
         severityColor: 'bg-red-600 text-white',
-        technicalCause: 'Défaut de parallélisme sur l’essieu directeur (> 2 mm/m) ou jeu mécanique (rotules, pivots, amortisseurs) entraînant une rippe latérale continue.',
+        technicalCause: 'Roulage en ripage provoqué par un parallélisme incorrect entre roues (excès de pincement ou d’ouverture) ou un désalignement des essieux (indice possible : aspect peau de pêche).',
         remainingDepthMm: 4.8,
-        legalStatusText: 'Conforme (> 1,0 mm) — Usure accélérée',
+        legalStatusText: 'Conforme (> 1,0 mm) — Ripage latéral critique',
         legalStatusClass: 'text-amber-700',
-        prestationTitle: 'Géométrie Laser PL + Permutation',
-        prestationDetails: 'Contrôle complet des angles essieux en centre VI (45 min) et permutation droite/gauche pour lisser les facettes.',
-        // Per-tire economics impact
-        fuelSavingPctPerTire: 0.0045,     // ~2.7% on a 6-tire tractor -> 0.45% per tire
-        kmGainPerTire: 28000,              // Preserves 28,000 km on a 110,000 km front tire
-        replacementAvoidedRatio: 0.30,     // Avoids 30% premature tire scrap
-        spokenHook: '« Regardez les pavés de votre essieu directeur : cette usure en dents de scie prouve que le pneu rippe latéralement à chaque tour de roue. Sans géométrie laser, votre prochain train neuf perdra 30 % de ses kilomètres. »',
-        capCaract: 'Contrôle et réglage géométrie laser multi-essieux en centre Euromaster VI + inversion du sens de rotation si compatible.',
-        capAvantage: 'Stoppe immédiatement l’arrachement de gomme, supprime les vibrations au volant et réduit la résistance au roulement.',
+        prestationTitle: 'Géométrie Laser PL + Retournement / Permutation',
+        prestationDetails: 'Réglage du parallélisme et de l’alignement des essieux selon les spécifications constructeur en centre VI (45 min).',
+        fuelSavingPctPerTire: 0.0045,
+        kmGainPerTire: 28000,
+        replacementAvoidedRatio: 0.30,
+        spokenHook: '« On observe une usure croissante d’un bord à l’autre avec des bavures sur les arêtes (profil TNPF caractéristique d’un ripage). Sans réglage de géométrie, ce train directeur va perdre 30 % de ses kilomètres et surconsommer du gasoil. »',
+        capCaract: 'Contrôle et réglage géométrie laser multi-essieux en centre Euromaster VI + permutation ou retournement sur jante.',
+        capAvantage: 'Supprime le ripage latéral, stoppe l’usure asymétrique et réduit immédiatement la résistance au roulement.',
         capPreuve: 'Un défaut de parallélisme de 3 mm/m fait riper le pneu de 3 mètres par kilomètre et détruit un train neuf en moins de 25 000 km.'
       },
-      sous_gonflage: {
-        id: 'sous_gonflage',
-        patternTitle: 'Sous-gonflage chronique (Usure des 2 épaules)',
-        severityLabel: 'RISQUE ÉCLATEMENT / SURCONSO',
+      ronde: {
+        id: 'ronde',
+        patternTitle: 'Usure « ronde » des deux épaules (TNPF)',
+        severityLabel: 'RISQUE SÉPARATION / ÉCLATEMENT',
         severityColor: 'bg-red-600 text-white',
-        technicalCause: 'Pression inférieure de 15 à 20 % aux préconisations constructeur (ex. 7,2 bars au lieu de 9,0 bars) ou valve/extension défectueuse sur jumelage.',
+        technicalCause: 'Usure plus prononcée sur les deux épaules qu’au centre due à un roulage à pression insuffisante (fuite, valve, rallonge de gonflage) et/ou une surcharge (risque de séparations internes du bloc sommet).',
         remainingDepthMm: 5.2,
-        legalStatusText: 'Conforme (> 1,0 mm) — Échauffement critique',
+        legalStatusText: 'Conforme (> 1,0 mm) — Sous-gonflage critique',
         legalStatusClass: 'text-red-700',
-        prestationTitle: 'Mise à pression + Contrôle Valves / Étanchéité',
-        prestationDetails: 'Ajustement aux abaques charge constructeur sur parc (Atelier Mobile) + pose de bouchons métalliques haute pression.',
-        fuelSavingPctPerTire: 0.0055,     // ~3.3% fuel savings per 6-tire tractor -> 0.55% per tire
-        kmGainPerTire: 24000,              // Recovers ~22% tire lifespan
-        replacementAvoidedRatio: 0.25,     // 25% carcass life saved + blowout prevention
-        spokenHook: '« Vos deux épaulements sont nettement plus usés que le centre : ce pneu roule sous-gonflé. À −1,5 bar, la carcasse chauffe de +18 °C, surconsomme du gasoil et vous perdez 25 % de potentiel kilométrique. »',
-        capCaract: 'Visite de parc systématique avec contrôle manométrique calibré, vérification des extensions de valves intérieures et mise à pression.',
-        capAvantage: 'Sécurise l’ensemble contre l’éclatement à chaud sur autoroute et réduit immédiatement la facture de carburant.',
-        capPreuve: 'Un sous-gonflage de 20 % génère +2 % à +4 % de surconsommation de gasoil, soit jusqu’à 1 000 € perdus par an sur un ensemble 40T.'
+        prestationTitle: 'Recherche fuite + Mise à pression + Contrôle Valves',
+        prestationDetails: 'Vérification de l’étanchéité (valves, rallonges, obus), contrôle de la charge à l’essieu et ajustement de la pression à froid.',
+        fuelSavingPctPerTire: 0.0055,
+        kmGainPerTire: 24000,
+        replacementAvoidedRatio: 0.25,
+        spokenHook: '« Vos deux épaules sont nettement plus usées que le centre : c’est l’usure “ronde” typique d’un sous-gonflage. À −1,5 bar, la carcasse chauffe de +18 °C avec un risque de séparation interne et +3 % de gasoil consommé. »',
+        capCaract: 'Visite de parc avec contrôle manométrique calibré à froid, vérification des extensions de valves et ajustement selon la charge.',
+        capAvantage: 'Évite la séparation des nappes sommet et l’éclatement sur autoroute tout en abaissant la consommation de carburant.',
+        capPreuve: 'Selon les données TNPF et manufacturiers, −20 % de pression entraîne −25 % de rendement kilométrique et jusqu’à 1 000 € de surcoût gasoil/an.'
+      },
+      creux: {
+        id: 'creux',
+        patternTitle: 'Usure en creux ou au centre (TNPF)',
+        severityLabel: 'SURGONFLAGE — VIGILANCE ADHÉRENCE',
+        severityColor: 'bg-amber-600 text-white',
+        technicalCause: 'Usure plus prononcée au centre de la bande de roulement qu’aux épaules causée par une pression de gonflage trop importante par rapport à la charge réelle (rapport charge/pression inadapté).',
+        remainingDepthMm: 4.0,
+        legalStatusText: 'Conforme (> 1,0 mm) — Bande centrale réduite',
+        legalStatusClass: 'text-amber-700',
+        prestationTitle: 'Ajustement Pression à froid / Abaques Charge',
+        prestationDetails: 'Mesure de la pression à froid et recalibrage selon les abaques charge/usage du véhicule (notamment essieux porteurs ou semi roulant à vide).',
+        fuelSavingPctPerTire: 0.0020,
+        kmGainPerTire: 18000,
+        replacementAvoidedRatio: 0.18,
+        spokenHook: '« L’usure est concentrée en creux au centre de la bande de roulement alors que les épaules sont encore hautes : le pneu est surgonflé pour votre charge réelle, ce qui réduit l’empreinte au sol au freinage. »',
+        capCaract: 'Diagnostic du rapport charge/pression par essieu et ajustement précis à froid selon les préconisations manufacturiers.',
+        capAvantage: 'Restaure une surface de contact maximale sur chaussée mouillée, améliore le freinage et stoppe l’usure prématurée du centre.',
+        capPreuve: 'Un surgonflage de +1,5 bar réduit l’empreinte au sol de 15 % et accélère l’usure centrale de 20 %.'
+      },
+      dents_de_scie: {
+        id: 'dents_de_scie',
+        patternTitle: 'Usure en dents de scie (TNPF)',
+        severityLabel: 'VIBRATIONS / JUMELAGE INÉGAL',
+        severityColor: 'bg-amber-600 text-white',
+        technicalCause: 'Chaque pain de gomme présente une arête vive et une arête plus usée : dû aux couples moteur/freineur (ralentisseurs, arrêts fréquents) ou à un écart de pression / dimension entre deux pneus jumelés.',
+        remainingDepthMm: 4.5,
+        legalStatusText: 'Conforme (< 5 mm d’écart en jumelage)',
+        legalStatusClass: 'text-amber-700',
+        prestationTitle: 'Appairage Jumelage + Permutation / Retournement',
+        prestationDetails: 'Équilibrage des pressions à froid sur jumelage, contrôle de l’écart de diamètre (< 5 mm réglementaire) et permutation.',
+        fuelSavingPctPerTire: 0.0030,
+        kmGainPerTire: 20000,
+        replacementAvoidedRatio: 0.22,
+        spokenHook: '« Vos pains de gomme présentent une arête vive et une arête usée en dents de scie : c’est souvent lié aux couples ralentisseur/freinage ou à un écart de pression dans le jumelage où le pneu le moins gonflé s’use en traînant. »',
+        capCaract: 'Contrôle des pressions à froid, appairage des jumelages (< 5 mm d’écart) et permutation ou retournement sur jante.',
+        capAvantage: 'Élimine les vibrations et le bruit de roulement tout en homogénéisant l’usure des deux enveloppes jumelées.',
+        capPreuve: 'La permutation préventive (recommandation TNPF PL05) permet de récupérer jusqu’à 20 % de potentiel kilométrique sur essieu moteur ou remorque.'
+      },
+      rail_rib: {
+        id: 'rail_rib',
+        patternTitle: 'Usure dite « rail » / effondrement d’un rib (TNPF)',
+        severityLabel: 'USURE LENTE ESSIEU PORTEUR',
+        severityColor: 'bg-amber-600 text-white',
+        technicalCause: 'Usure circonférentielle localisée ou effondrement longitudinal d’un rib sur essieu non motorisé, typique des roulages autoroutiers peu sinueux (usure lente accentuée par une légère sous-pression).',
+        remainingDepthMm: 5.0,
+        legalStatusText: 'Conforme (> 1,0 mm) — Prévention requise',
+        legalStatusClass: 'text-amber-700',
+        prestationTitle: 'Permutation + Retournement sur Jante + Pression',
+        prestationDetails: 'Permutation sur essieux porteurs et retournement sur jante pour casser le cycle d’usure lente, avec ajustement pression.',
+        fuelSavingPctPerTire: 0.0025,
+        kmGainPerTire: 22000,
+        replacementAvoidedRatio: 0.20,
+        spokenHook: '« Sur cet essieu porteur, on voit apparaître un effondrement longitudinal d’un rib (usure dite “rail” TNPF), fréquent sur grands axes autoroutiers. Une permutation et un retournement sur jante maintenant sauvent toute la bande de roulement. »',
+        capCaract: 'Opération préventive de permutation / retournement sur jante associée à un ajustement pression charge.',
+        capAvantage: 'Prévient le retrait prématuré d’un pneu qui dispose encore de plus de 50 % de sa gomme sur les autres ribs.',
+        capPreuve: 'Dans les usages longue distance à usure lente, la permutation préventive évite la mise au rebut anticipée de 1 pneu porteur sur 5.'
       },
       recreusage: {
         id: 'recreusage',
-        patternTitle: 'Seuil optimal atteint — Éligible Recreusage',
+        patternTitle: 'Usure régulière à 3,5 mm — Éligible Recreusage',
         severityLabel: 'OPPORTUNITÉ GAIN TCO (+25%)',
         severityColor: 'bg-emerald-600 text-white',
-        technicalCause: 'Usure régulière à 3,5 mm de profondeur résiduelle sur carcasse marquée REGROOVABLE : fenêtre idéale avant d’atteindre la sous-couche de protection.',
+        technicalCause: 'Usure homogène à 3,5 mm de profondeur résiduelle sur carcasse marquée REGROOVABLE : fenêtre technique idéale avant d’atteindre la sous-couche de protection des nappes sommet.',
         remainingDepthMm: 3.5,
         legalStatusText: 'Optimal pour recreusage (Seuil légal 1,0 mm)',
         legalStatusClass: 'text-emerald-700',
         prestationTitle: 'Recreusage sur Parc (Atelier Mobile VI)',
         prestationDetails: 'Approfondissement calibré de +3,5 mm dans la gomme prévue par le manufacturier. Intervention de 30 min par essieu sur votre parking.',
-        fuelSavingPctPerTire: 0.0035,     // Lowest rolling resistance phase of tire life
-        kmGainPerTire: 32000,              // +25% mileage gain (~30,000 to 35,000 km)
-        replacementAvoidedRatio: 0.25,     // Delays new tire purchase by 25%
-        spokenHook: '« Ce pneu est exactement à 3,5 mm : c’est le moment idéal pour le recreuser directement sur votre parc. On lui redonne 3,5 mm de sculpture immédiatement et vous repoussez l’achat d’un pneu neuf de 30 000 km. »',
+        fuelSavingPctPerTire: 0.0035,
+        kmGainPerTire: 32000,
+        replacementAvoidedRatio: 0.25,
+        spokenHook: '« Ce pneu est exactement à 3,5 mm avec une usure régulière : c’est le moment idéal pour le recreuser directement sur votre parc. On lui redonne 3,5 mm de sculpture immédiatement et vous repoussez l’achat d’un pneu neuf de 30 000 km. »',
         capCaract: 'Recreusage professionnel sur parc réalisé par un technicien certifié selon les profondeurs homologuées par le manufacturier.',
         capAvantage: 'Prolonge la vie du pneu de +25 % sans immobiliser le camion et préserve l’intégrité de la carcasse pour un futur rechapage Remix.',
         capPreuve: 'Le recreusage ajoute 3 à 4 mm de gomme utile au moment où le pneu offre sa plus faible résistance au roulement (économie carburant maximale).'
-      },
-      surgonflage: {
-        id: 'surgonflage',
-        patternTitle: 'Surgonflage — Usure bande centrale',
-        severityLabel: 'VIGILANCE ADHÉRENCE & FREINAGE',
-        severityColor: 'bg-amber-600 text-white',
-        technicalCause: 'Pression excessive par rapport à la charge réelle transportée (notamment sur essieu remorque ou semi-remorque roulant fréquemment à vide ou demi-charge).',
-        remainingDepthMm: 4.0,
-        legalStatusText: 'Conforme (> 1,0 mm) — Bande centrale réduite',
-        legalStatusClass: 'text-amber-700',
-        prestationTitle: 'Ajustement Abaques Charge + Appairage',
-        prestationDetails: 'Recalcul de la pression optimale selon la charge à l’essieu + permutation pour homogénéiser l’usure.',
-        fuelSavingPctPerTire: 0.0020,
-        kmGainPerTire: 18000,
-        replacementAvoidedRatio: 0.18,
-        spokenHook: '« L’usure est concentrée au milieu de la bande de roulement alors que les bords sont encore hauts : le pneu est surgonflé pour votre charge réelle, ce qui réduit l’empreinte au sol au freinage. »',
-        capCaract: 'Diagnostic charge/pression par essieu et réglage fin selon les tableaux techniques manufacturiers.',
-        capAvantage: 'Restaure une surface de contact maximale sur chaussée mouillée, améliore le confort chauffeur et évite la mise au rebut prématurée.',
-        capPreuve: 'Un pneu surgonflé de +1,5 bar réduit sa surface d’adhérence de 15 % et s’use 20 % plus vite au centre.'
       }
     };
-
-    // 3. Toggle AI Vision Mode (Real Gemini API vs Field Simulation)
-    function toggleAiMode() {
-      useRealGeminiVision = !useRealGeminiVision;
-      const dot = document.getElementById('aiModeDot');
-      const label = document.getElementById('aiModeLabel');
-      if (useRealGeminiVision) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-        label.textContent = 'IA Vision : Auto';
-        showToast('Mode IA Gemini Vision activé (avec repli terrain automatique)');
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-euroYellow';
-        label.textContent = 'Mode : Terrain Rapide';
-        showToast('Mode Terrain Rapide (hors-ligne) activé');
-      }
-    }
 
     // 3. Handle Preset Selection
     function selectPreset(presetKey) {
@@ -1370,22 +1422,22 @@
       // Fallback if offline or no API key configured (Smart Field Demo Mode)
       if (!resolvedDiagnostic) {
         const axle = document.getElementById('axleSelect').value;
-        let fallbackBase = DIAGNOSTIC_PROFILES.surgonflage;
+        let fallbackBase = DIAGNOSTIC_PROFILES.creux;
         if (axle.includes('Remorque')) {
-          fallbackBase = DIAGNOSTIC_PROFILES.recreusage;
+          fallbackBase = DIAGNOSTIC_PROFILES.rail_rib;
         } else if (axle.includes('Moteur')) {
-          fallbackBase = DIAGNOSTIC_PROFILES.sous_gonflage;
+          fallbackBase = DIAGNOSTIC_PROFILES.dents_de_scie;
         } else {
-          fallbackBase = DIAGNOSTIC_PROFILES.facettes;
+          fallbackBase = DIAGNOSTIC_PROFILES.bavures;
         }
 
         const reasonLabel = !userApiKey
-          ? 'Mode Terrain (sans clé API — ajustez ci-dessous si besoin)'
-          : `Mode Terrain (repli API : ${apiErrorReason || 'indisponible'})`;
+          ? 'Mode Terrain TNPF (sans clé API — ajustez ci-dessous)'
+          : `Mode Terrain TNPF (repli API : ${apiErrorReason || 'indisponible'})`;
 
         resolvedDiagnostic = { ...fallbackBase, engineSource: reasonLabel };
         if (!userApiKey) {
-          showToast('Aucune clé API configurée : mode terrain actif (ajustable en 1 clic)');
+          showToast('Aucune clé API : mode terrain TNPF actif (ajustable en 1 clic)');
         } else if (apiErrorReason) {
           showToast(`Erreur clé API (${apiErrorReason}) — Bascule en mode terrain`);
         }
@@ -1405,40 +1457,48 @@
       renderDiagnosticCard(resolvedDiagnostic);
     }
 
-    // Allow CT to switch diagnostic profile on the spot (for offline use or visual confirmation)
+    // Allow CT to switch diagnostic profile on the spot (Official TNPF Nomenclature)
     function applyManualProfile(profileKey) {
       const base = DIAGNOSTIC_PROFILES[profileKey];
       if (!base) return;
       renderDiagnosticCard({
         ...base,
-        engineSource: 'Constat visuel validé par CT'
+        engineSource: 'Constat visuel TNPF validé par CT'
       });
-      showToast(`Diagnostic mis à jour : ${base.patternTitle}`);
+      showToast(`Diagnostic TNPF : ${base.patternTitle}`);
     }
 
-    // 6. Real Gemini API Vision Call with Strict Tread Profile Inspection (Center vs Shoulders vs Sawtooth)
+    // 6. Real Gemini API Vision Call Aligned with Official TNPF Poids Lourds Guide
     async function analyzeTireWithGemini(base64Data, mimeType, apiKey) {
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const axleContext = document.getElementById('axleSelect').value;
       const systemPrompt = `Tu es un expert technique pneumatique Poids Lourds (VI) chez Euromaster France.
-Analyse attentivement la photo de bande de roulement de pneu poids lourd fournie (essieu : ${axleContext}) en inspectant méthodiquement les 3 zones transversales (épaule gauche, bande centrale, épaule droite) AVANT de poser ton diagnostic :
+Analyse attentivement la photo de bande de roulement de pneu poids lourd fournie (essieu : ${axleContext}) en utilisant strictement la nomenclature officielle du TNPF (Travaux de Normalisation des Pneumatiques pour la France) :
 
-1. SURGONFLAGE (Usure bande centrale) : Les pavés du CENTRE de la bande de roulement sont nettement plus lisses/usés (rainures centrales peu profondes) que les deux épaules extérieures qui conservent une bonne hauteur de gomme et des arêtes vives.
-   -> Prestation Euromaster obligatoire : "Ajustement Abaques Charge + Contrôle Pression" (NE PAS proposer de géométrie pour un surgonflage).
-2. SOUS-GONFLAGE (Usure des 2 épaules) : Les DEUX bords extérieurs (épaules gauche et droite) sont usés/arrondis alors que le centre est encore haut.
-   -> Prestation Euromaster obligatoire : "Mise à pression + Contrôle Valves / Étanchéité".
-3. USURE EN FACETTES / DENTS DE SCIE / UNILATÉRALE (Parallélisme / Géométrie) : Usure asymétrique d'un seul côté ou pavés usés en escalier / dents de scie (rippe latérale).
-   -> Prestation Euromaster obligatoire : "Géométrie Laser PL + Permutation".
-4. ÉLIGIBLE RECREUSAGE : Usure régulière et homogène sur toute la largeur avec une profondeur résiduelle entre 3,0 et 4,5 mm.
+1. USURE EN CREUX OU AU CENTRE (Surgonflage) : Usure plus prononcée au centre de la bande de roulement qu'aux deux épaules. Origine : pression trop importante par rapport à la charge réelle (rapport charge/pression).
+   -> Prestation Euromaster obligatoire : "Ajustement Pression à froid / Abaques Charge" (NE PAS proposer de géométrie pour un surgonflage).
+2. USURE « RONDE » (Sous-gonflage / Surcharge) : Usure plus prononcée sur les deux épaules qu'au centre de la bande de roulement. Origine : roulage à pression insuffisante (fuite, valve, rallonge) et/ou surcharge, risque de séparations internes.
+   -> Prestation Euromaster obligatoire : "Recherche fuite + Mise à pression + Contrôle Valves".
+3. USURE CROISSANTE D'UN BORD À L'AUTRE AVEC BAVURES (Parallélisme / Ripage) : Usure croissante d'un bord à l'autre avec bavures sur un côté des arêtes (et/ou aspect peau de pêche). Origine : roulage en ripage provoqué par un parallélisme incorrect ou désalignement des essieux.
+   -> Prestation Euromaster obligatoire : "Géométrie Laser PL + Retournement / Permutation".
+4. USURE CROISSANTE D'UN BORD À L'AUTRE D'ASPECT LISSE (Carrossage / Flexion) : Usure lisse et régulière d'un bord à l'autre sans bavure longitudinale. Origine : carrossage excessif ou flexion de l'essieu sous charge.
+   -> Prestation Euromaster obligatoire : "Contrôle Géométrie + Retournement sur Jante / Permutation".
+5. USURE EN DENTS DE SCIE : Chaque pain de gomme présente une arête vive et une arête plus usée. Origine : couples moteur/freineur (ralentisseurs) ou jumelage d'enveloppes dissemblables / différence de pression entre jumelés.
+   -> Prestation Euromaster obligatoire : "Appairage Jumelage + Permutation / Retournement".
+6. USURE DITE « RAIL » OU EFFONDREMENT D'UN RIB : Usure circonférentielle localisée sur un rib (essieux non motorisés sur autoroutes, usure lente accentuée par sous-pression).
+   -> Prestation Euromaster obligatoire : "Permutation + Retournement sur Jante + Pression".
+7. PLAT DE FREINAGE / CASSURES EN FOND DE SCULPTURE / COUPURES CHANTIER : Usure très localisée (blocage roue) ou cassures/coupures multiples (trottoirs, chantiers).
+   -> Prestation Euromaster obligatoire : "Contrôle Sécurité Carcasse + Vérification Freinage / Adaptation Profil".
+8. USURE RÉGULIÈRE À 3,0–4,5 MM : Éligible au recreusage (carcasse Regroovable).
    -> Prestation Euromaster obligatoire : "Recreusage sur Parc (Atelier Mobile VI)".
 
 Règles métier Euromaster VI :
-- Seuil légal PL en France : 1,0 mm (Code de la route R314-1).
+- Seuil légal PL en France : 1,0 mm (Code de la route R314-1). Écart max jumelage : < 5 mm.
 - Base économique : 550 € par pneu PL, 120 000 km/an, 35 L/100 km.
-- Formule l'argumentaire CAP (Constat, Avantage, Preuve) en français, concret et prêt à dire au chef de parc.`;
+- Utilise le nom exact de l'usure TNPF dans "patternTitle" et formule l'argumentaire CAP (Constat, Avantage, Preuve) en français.`;
 
-      const userPrompt = "Observe attentivement la hauteur de gomme au centre par rapport aux deux épaules sur cette photo de pneu poids lourd. Identifie l'anomalie réelle (surgonflage central, sous-gonflage des 2 épaules, usure en facettes/géométrie ou usure régulière éligible recreusage) et génère le diagnostic JSON.";
+      const userPrompt = "Observe attentivement la hauteur de gomme au centre par rapport aux deux épaules, la présence éventuelle de bavures ou de dents de scie sur cette photo de pneu poids lourd. Identifie l'usure exacte selon le référentiel TNPF et génère le diagnostic JSON.";
 
       const payload = {
         contents: [
