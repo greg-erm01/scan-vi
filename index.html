@@ -570,26 +570,27 @@
 
           <!-- Configurable Fleet Exploitation Parameters -->
           <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-euroNavy">
-              Paramètres d'exploitation du client (modifiables en direct) :
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-euroNavy">
+                Paramètres d'exploitation du client :
+              </div>
+              <span id="liveFuelStatusBadge" class="text-[11px] font-bold bg-blue-100 text-euroNavy px-2.5 py-0.5 rounded-full">
+                Gazole France : chargement moyenne en cours...
+              </span>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="paramAnnualKm" class="block text-[11px] font-bold text-slate-600 mb-1">Km / an / camion</label>
-                <input id="paramAnnualKm" type="number" step="5000" min="10000" max="400000" value="120000" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
+                <label for="paramAnnualKm" class="block text-xs font-extrabold text-slate-700 mb-1">Kilométrage annuel (km / an / camion)</label>
+                <input id="paramAnnualKm" type="number" step="5000" min="10000" max="400000" value="120000" oninput="updateCalculator()" class="w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2.5 text-base font-black text-euroNavy focus:border-euroNavy focus:outline-none" />
               </div>
               <div>
-                <label for="paramTirePrice" class="block text-[11px] font-bold text-slate-600 mb-1">Prix pneu PL (€ HT)</label>
-                <input id="paramTirePrice" type="number" step="10" min="150" max="1500" value="550" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
+                <label for="paramFuelConso" class="block text-xs font-extrabold text-slate-700 mb-1">Consommation moyenne (L / 100 km)</label>
+                <input id="paramFuelConso" type="number" step="0.5" min="15" max="70" value="35" oninput="updateCalculator()" class="w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2.5 text-base font-black text-euroNavy focus:border-euroNavy focus:outline-none" />
               </div>
-              <div>
-                <label for="paramFuelConso" class="block text-[11px] font-bold text-slate-600 mb-1">Conso (L / 100 km)</label>
-                <input id="paramFuelConso" type="number" step="0.5" min="15" max="70" value="35" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
-              </div>
-              <div>
-                <label for="paramFuelPrice" class="block text-[11px] font-bold text-slate-600 mb-1">Gasoil (€ HT / L)</label>
-                <input id="paramFuelPrice" type="number" step="0.05" min="0.80" max="3.50" value="1.70" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
-              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs font-semibold text-slate-600">
+              <span>Réf. pneu PL neuf : <strong class="text-euroNavy">550 € HT</strong> (fixe)</span>
+              <span>Moyenne Gazole (B7) : <strong id="liveFuelPriceDisplay" class="text-euroNavy">1,45 € HT/L</strong> <span id="liveFuelTtcNote" class="text-[11px] text-slate-500">(soit 1,74 € TTC/L)</span></span>
             </div>
           </div>
 
@@ -814,15 +815,15 @@
     // 1. State Management
     let currentDiagnostic = null;
     let deferredInstallPrompt = null;
-    const STORAGE_KEY_AUTH = 'euromaster_scan_vi_unlocked_v1';
-
-    // Initialize Lock Screen, PWA Icons, Dynamic Web Manifest, Install Prompt & Default TNPF Diagnostic on load
+    // Initialize Lock Screen, PWA Icons, Dynamic Web Manifest, Install Prompt, Live Fuel Average & Default TNPF Diagnostic on load
     window.addEventListener('DOMContentLoaded', () => {
       initAccessLock();
       initPwaManifestAndIcons();
       checkStandaloneMode();
       // Load initial diagnostic so CT can immediately adjust depth & parameters even before taking a photo
       renderDiagnosticCard({ ...DIAGNOSTIC_PROFILES.bavures });
+      // Fetch real-time national average Gazole (B7) price in France at app launch
+      fetchLiveFrenchDieselAverage();
     });
 
     // Access Lock Screen Logic (Accepted variations of 'CT ERM' for mobile keyboard resilience)
@@ -1030,33 +1031,83 @@
     }
 
     // Default Economic Reference Values (Heavy Commercial Vehicle France)
+    const FIXED_TIRE_PRICE_EUR = 550;
     const DEFAULT_ECONOMICS = {
-      tirePriceEur: 550,
       annualKmPerTruck: 120000,
       fuelConsumptionL100: 35,
-      fuelPriceEurPerL: 1.70
+      fallbackFuelPriceHtPerL: 1.45
     };
+    let liveFuelPriceHtPerL = DEFAULT_ECONOMICS.fallbackFuelPriceHtPerL;
+
+    // Fetch real-time average Gazole (B7) price across French stations at the moment of use
+    async function fetchLiveFrenchDieselAverage() {
+      const badgeEl = document.getElementById('liveFuelStatusBadge');
+      const priceDisplayEl = document.getElementById('liveFuelPriceDisplay');
+      const ttcNoteEl = document.getElementById('liveFuelTtcNote');
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const url = 'https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records?select=avg(gazole_prix)%20as%20moyenne&where=gazole_prix%20is%20not%20null%20and%20gazole_prix%20%3E%201.0%20and%20gazole_prix%20%3C%203.5&limit=1';
+        const response = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        const avgTtc = data && data.results && data.results[0] && Number(data.results[0].moyenne);
+
+        if (avgTtc && avgTtc > 1.0 && avgTtc < 3.5) {
+          // Convert French pump price (TTC with 20% VAT) to HT for B2B transport fleets
+          liveFuelPriceHtPerL = Math.round((avgTtc / 1.20) * 1000) / 1000;
+          const nowTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+          if (badgeEl) {
+            badgeEl.textContent = `Gazole France en direct (${nowTime})`;
+            badgeEl.className = 'text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full';
+          }
+          if (priceDisplayEl) {
+            priceDisplayEl.textContent = `${liveFuelPriceHtPerL.toFixed(2).replace('.', ',')} € HT/L`;
+          }
+          if (ttcNoteEl) {
+            ttcNoteEl.textContent = `(moy. pompe ${avgTtc.toFixed(2).replace('.', ',')} € TTC/L)`;
+          }
+          updateCalculator();
+          return;
+        }
+        throw new Error('Moyenne indisponible');
+      } catch (err) {
+        // Offline / network fallback
+        liveFuelPriceHtPerL = DEFAULT_ECONOMICS.fallbackFuelPriceHtPerL;
+        if (badgeEl) {
+          badgeEl.textContent = 'Gazole France : moy. réf. hors-ligne';
+          badgeEl.className = 'text-[11px] font-bold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full';
+        }
+        if (priceDisplayEl) {
+          priceDisplayEl.textContent = `${liveFuelPriceHtPerL.toFixed(2).replace('.', ',')} € HT/L`;
+        }
+        if (ttcNoteEl) {
+          ttcNoteEl.textContent = `(soit ${(liveFuelPriceHtPerL * 1.20).toFixed(2).replace('.', ',')} € TTC/L)`;
+        }
+        updateCalculator();
+      }
+    }
 
     function getCurrentEconomics() {
       const annualKm = Math.max(1000, Number(document.getElementById('paramAnnualKm')?.value) || DEFAULT_ECONOMICS.annualKmPerTruck);
-      const tirePrice = Math.max(50, Number(document.getElementById('paramTirePrice')?.value) || DEFAULT_ECONOMICS.tirePriceEur);
       const fuelConso = Math.max(5, Number(document.getElementById('paramFuelConso')?.value) || DEFAULT_ECONOMICS.fuelConsumptionL100);
-      const fuelPrice = Math.max(0.1, Number(document.getElementById('paramFuelPrice')?.value) || DEFAULT_ECONOMICS.fuelPriceEurPerL);
       return {
         annualKmPerTruck: annualKm,
-        tirePriceEur: tirePrice,
+        tirePriceEur: FIXED_TIRE_PRICE_EUR,
         fuelConsumptionL100: fuelConso,
-        fuelPriceEurPerL: fuelPrice
+        fuelPriceEurPerL: liveFuelPriceHtPerL
       };
     }
 
     function resetEconomicsDefaults() {
       document.getElementById('paramAnnualKm').value = DEFAULT_ECONOMICS.annualKmPerTruck;
-      document.getElementById('paramTirePrice').value = DEFAULT_ECONOMICS.tirePriceEur;
       document.getElementById('paramFuelConso').value = DEFAULT_ECONOMICS.fuelConsumptionL100;
-      document.getElementById('paramFuelPrice').value = DEFAULT_ECONOMICS.fuelPriceEurPerL.toFixed(2);
-      updateCalculator();
-      showToast('Paramètres d’exploitation standard rétablis');
+      fetchLiveFrenchDieselAverage();
+      showToast('Paramètres standard et moyenne carburant actualisés');
     }
 
     // High-contrast SVG illustrations encoded safely via encodeURIComponent for the 6 TNPF field presets
