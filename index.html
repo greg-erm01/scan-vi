@@ -238,16 +238,18 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="font-black tracking-tight text-lg sm:text-xl text-white">EUROMASTER</span>
-      <!-- Mode Indicator, Lock Button & Settings Gear -->
+            <span class="bg-euroYellow text-euroNavy text-[11px] font-black px-1.5 py-0.5 rounded uppercase">Scan VI</span>
+          </div>
+          <p class="text-[11px] text-slate-200 font-semibold leading-tight">OAV Terrain • Diagnostic &amp; Gains TCO Poids Lourds</p>
+        </div>
+      </div>
+
+      <!-- Field Mode Badge & Lock Button -->
       <div class="flex items-center gap-2">
-        <button id="aiModeToggle" type="button" onclick="openSettingsModal()" class="flex items-center gap-1.5 bg-euroNavyLight hover:bg-euroNavyDark border border-white/25 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95" title="Configurer la clé IA Gemini Vision ou le mode Terrain">
-          <span id="aiModeDot" class="w-2.5 h-2.5 rounded-full bg-euroYellow"></span>
-          <span id="aiModeLabel" class="hidden sm:inline">Mode Terrain</span>
-          <svg class="w-4 h-4 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-        </button>
+        <span class="flex items-center gap-1.5 bg-euroNavyLight border border-white/25 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span class="hidden sm:inline">100 % Hors-Ligne</span>
+        </span>
 
         <button type="button" onclick="lockApplication()" class="flex items-center justify-center bg-euroNavyLight hover:bg-red-900/60 border border-white/25 p-2 rounded-xl text-white hover:text-euroYellow transition active:scale-95" title="Verrouiller l'application">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
@@ -383,7 +385,7 @@
               <span class="w-6 h-6 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">5</span>
               <div>
                 <div class="font-extrabold text-xs sm:text-sm text-euroNavy leading-snug">Usure « rail » / effondrement rib</div>
-                <div class="text-[11px] text-slate-600 font-medium mt-0.5">TNPF • Essieu porteur / Usure lente</div>
+                <div class="text-[11px] text-slate-600 font-medium mt-0.5">TNPF • Essieu porteur autoroute</div>
               </div>
             </button>
 
@@ -391,7 +393,7 @@
               <span class="w-6 h-6 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">6</span>
               <div>
                 <div class="font-extrabold text-xs sm:text-sm text-euroNavy leading-snug">Éligible Recreusage (3,5 mm)</div>
-                <div class="text-[11px] text-slate-600 font-medium mt-0.5">Carcasse Regroovable • Gain +25 %</div>
+                <div class="text-[11px] text-slate-600 font-medium mt-0.5">Regroovable • Gain +25 % km</div>
               </div>
             </button>
           </div>
@@ -399,120 +401,111 @@
       </div>
     </section>
 
-    <!-- 2. INTERACTIVE IMAGE PREVIEW & AI SCANNER OVERLAY -->
+    <!-- 2. PHOTO PREVIEW & VISUAL TREAD ZONE GUIDE -->
     <section id="scannerSection" class="hidden bg-euroNavyDark rounded-2xl shadow-lg border-2 border-euroNavy overflow-hidden">
       <div class="px-4 py-2.5 bg-euroNavy flex items-center justify-between border-b border-white/15">
         <div class="flex items-center gap-2">
-          <span id="scanStatusDot" class="w-2.5 h-2.5 rounded-full bg-euroYellow animate-ping"></span>
-          <span id="scanStatusTitle" class="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wider">Analyse Vision IA en cours...</span>
+          <span id="scanStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="scanStatusTitle" class="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wider">Photo Bande de Roulement • Support Visuel Client</span>
         </div>
-        <span id="scanSourceBadge" class="text-[11px] font-bold bg-white/15 text-euroYellow px-2.5 py-0.5 rounded-md">Capteur Optique PL</span>
+        <div class="flex items-center gap-2">
+          <span id="scanSourceBadge" class="text-[11px] font-bold bg-white/15 text-euroYellow px-2.5 py-0.5 rounded-md">Photo Terrain</span>
+          <button type="button" onclick="toggleGridOverlay()" class="no-print text-[11px] font-bold bg-euroYellow text-euroNavy px-2 py-0.5 rounded-md hover:bg-euroYellowDark transition">
+            Grille
+          </button>
+        </div>
       </div>
 
       <!-- Visual Canvas / Preview Box -->
       <div class="relative w-full aspect-[16/10] sm:aspect-[16/9] bg-slate-950 flex items-center justify-center overflow-hidden">
         <!-- Image element for uploaded photos or SVG data URI for presets -->
-        <img id="previewImage" src="" alt="Bande de roulement analysée" class="w-full h-full object-contain" />
+        <img id="previewImage" src="" alt="Bande de roulement observée" class="w-full h-full object-contain" />
 
-        <!-- Tactical Scan HUD Overlay -->
+        <!-- Optional Reference Grid Overlay (Toggleable) -->
         <div id="scanOverlay" class="absolute inset-0 pointer-events-none">
-          <!-- Corner Reticles -->
-          <div class="absolute top-3 left-3 w-8 h-8 border-t-4 border-l-4 border-euroYellow rounded-tl-md"></div>
-          <div class="absolute top-3 right-3 w-8 h-8 border-t-4 border-r-4 border-euroYellow rounded-tr-md"></div>
-          <div class="absolute bottom-3 left-3 w-8 h-8 border-b-4 border-l-4 border-euroYellow rounded-bl-md"></div>
-          <div class="absolute bottom-3 right-3 w-8 h-8 border-b-4 border-r-4 border-euroYellow rounded-br-md"></div>
-
-          <!-- Animated Laser Sweep Line -->
-          <div id="scanLaser" class="absolute left-4 right-4 h-1 bg-euroYellow shadow-[0_0_16px_4px_rgba(255,221,0,0.85)] animate-scanLine"></div>
-
-          <!-- Center Target Grid -->
-          <div class="absolute inset-x-10 inset-y-8 border border-euroYellow/30 rounded-lg grid grid-cols-3">
-            <div class="border-r border-euroYellow/25 flex items-end justify-center pb-2">
-              <span class="text-[10px] font-mono font-bold text-euroYellow/90 bg-euroNavy/80 px-1.5 py-0.5 rounded">ÉPAULE EXT.</span>
+          <div class="absolute inset-x-8 inset-y-6 border border-euroYellow/45 rounded-lg grid grid-cols-3">
+            <div class="border-r border-euroYellow/35 flex items-end justify-center pb-2">
+              <span class="text-[10px] font-mono font-bold text-euroYellow bg-euroNavy/85 px-1.5 py-0.5 rounded">ÉPAULE EXT.</span>
             </div>
-            <div class="border-r border-euroYellow/25 flex items-end justify-center pb-2">
-              <span class="text-[10px] font-mono font-bold text-euroYellow/90 bg-euroNavy/80 px-1.5 py-0.5 rounded">BANDE CENTRALE</span>
+            <div class="border-r border-euroYellow/35 flex items-end justify-center pb-2">
+              <span class="text-[10px] font-mono font-bold text-euroYellow bg-euroNavy/85 px-1.5 py-0.5 rounded">BANDE CENTRALE</span>
             </div>
             <div class="flex items-end justify-center pb-2">
-              <span class="text-[10px] font-mono font-bold text-euroYellow/90 bg-euroNavy/80 px-1.5 py-0.5 rounded">ÉPAULE INT.</span>
+              <span class="text-[10px] font-mono font-bold text-euroYellow bg-euroNavy/85 px-1.5 py-0.5 rounded">ÉPAULE INT.</span>
             </div>
-          </div>
-
-          <!-- Live Telemetry Readout -->
-          <div id="scanTelemetryBox" class="absolute top-4 left-1/2 -translate-x-1/2 bg-euroNavy/90 border border-euroYellow text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-2 whitespace-nowrap">
-            <svg class="w-4 h-4 text-euroYellow animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-            </svg>
-            <span id="scanTelemetryText">Mesure profil sculpture &amp; géométrie...</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. TECHNICAL DIAGNOSTIC CARD & FINANCIAL CALCULATOR -->
-    <section id="diagnosticSection" class="hidden space-y-5">
+    <!-- 3. TECHNICAL DIAGNOSTIC CARD & FINANCIAL CALCULATOR (Always accessible & fully configurable) -->
+    <section id="diagnosticSection" class="space-y-5">
 
       <!-- DIAGNOSTIC HEADER & SEVERITY -->
       <div class="bg-white rounded-2xl shadow-md border-2 border-euroNavy overflow-hidden">
         <div class="bg-euroNavy px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-xs flex items-center justify-center">2</span>
-            <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide">Diagnostic Technique VI</h2>
+            <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide">Constat Technique VI (Référentiel TNPF)</h2>
           </div>
           <span id="severityBadge" class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-red-600 text-white shadow">
-            ALERTE CRITIQUE
+            INTERVENTION GÉOMÉTRIE
           </span>
         </div>
 
         <div class="p-4 sm:p-5 space-y-4">
+          <!-- TNPF Wear Type Selector -->
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 no-print">
+            <label for="tnpfProfileSelect" class="block text-xs font-extrabold uppercase tracking-wider text-euroNavy">
+              1. Sélectionnez l'usure observée au pied du camion (Nomenclature TNPF) :
+            </label>
+            <select id="tnpfProfileSelect" onchange="handleManualProfileChange(this.value)" class="w-full rounded-xl border-2 border-euroNavy/30 bg-white px-3 py-3 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none">
+              <option value="bavures">Usure croissante d'un bord à l'autre avec bavures (Parallélisme / Ripage)</option>
+              <option value="ronde">Usure « ronde » des deux épaules (Sous-gonflage / Surcharge)</option>
+              <option value="creux">Usure en creux ou au centre (Surgonflage / Rapport charge-pression)</option>
+              <option value="dents_de_scie">Usure en dents de scie (Couples moteur-freineur / Jumelage inégal)</option>
+              <option value="rail_rib">Usure dite « rail » / effondrement d'un rib (Essieu porteur)</option>
+              <option value="recreusage">Usure régulière à 3–4 mm — Éligible Recreusage (Regroovable)</option>
+            </select>
+          </div>
+
           <!-- Detected Pattern Title & Technical Cause -->
           <div class="border-l-4 border-euroYellow pl-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Anomalie / État détecté</div>
-              <span id="diagnosticEngineBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">Diagnostic Terrain</span>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Diagnostic sélectionné</div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300">Référentiel Officiel TNPF</span>
             </div>
             <h3 id="patternTitle" class="text-xl sm:text-2xl font-black text-euroNavy mt-0.5 leading-tight">
-              Usure en facettes / dents de scie
+              Usure croissante d’un bord à l’autre avec bavures (TNPF)
             </h3>
             <p id="technicalCause" class="text-sm text-slate-700 font-medium mt-1.5 leading-relaxed">
-              Défaut de parallélisme sur l'essieu directeur ou jeu mécanique (rotules / amortisseurs) provoquant une rippe latérale à chaque tour de roue.
-            <!-- Quick CT Override Bar (Official TNPF Nomenclature) -->
-            <div class="mt-3 pt-2.5 border-t border-slate-200 no-print">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Référentiel TNPF — Ajuster le constat visuel si besoin :</div>
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="applyManualProfile('creux')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Usure au centre (Surgonflage)</button>
-                <button type="button" onclick="applyManualProfile('ronde')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Usure « ronde » (Sous-gonflage)</button>
-                <button type="button" onclick="applyManualProfile('bavures')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Bord à bord + bavures (Géo)</button>
-                <button type="button" onclick="applyManualProfile('dents_de_scie')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Dents de scie (Jumelage/Couple)</button>
-                <button type="button" onclick="applyManualProfile('rail_rib')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Usure « rail » / rib</button>
-                <button type="button" onclick="applyManualProfile('recreusage')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-euroYellow hover:text-euroNavy text-slate-700 border border-slate-300 transition">Recreusage (3,5 mm)</button>
-              </div>
-            </div>
+              Roulage en ripage provoqué par un parallélisme incorrect entre roues (excès de pincement ou d’ouverture) ou un désalignement des essieux.
+            </p>
           </div>
 
           <!-- Depth & Legal Status Metrics Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <!-- Remaining Depth Card -->
-            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+            <!-- Configurable Remaining Depth Card -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase text-slate-500">Profondeur résiduelle estimée</span>
-                <span class="text-xs font-bold text-euroNavy bg-euroYellow/40 px-2 py-0.5 rounded">Seuil légal : 1,0 mm</span>
+                <span class="text-xs font-extrabold uppercase text-slate-600">Profondeur mesurée (jauge)</span>
+                <span class="text-xs font-bold text-euroNavy bg-euroYellow/50 px-2 py-0.5 rounded">Légal : 1,0 mm</span>
               </div>
-              <div class="mt-2 flex items-baseline gap-2">
-                <span id="remainingDepthValue" class="text-3xl font-black text-euroNavy">4,2 mm</span>
-                <span id="legalStatusText" class="text-xs font-extrabold text-emerald-700">Conforme (R314-1)</span>
+
+              <div class="flex items-center justify-between gap-2">
+                <span id="remainingDepthValue" class="text-3xl font-black text-euroNavy">4,8 mm</span>
+                <div class="flex items-center gap-1 no-print">
+                  <button type="button" onclick="adjustDepthMm(-0.5)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:border-euroNavy font-black text-euroNavy text-base flex items-center justify-center">−</button>
+                  <button type="button" onclick="adjustDepthMm(0.5)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:border-euroNavy font-black text-euroNavy text-base flex items-center justify-center">+</button>
+                </div>
               </div>
-              <!-- Visual Tread Depth Bar -->
-              <div class="mt-2.5 w-full h-3 bg-slate-200 rounded-full overflow-hidden relative">
-                <!-- 1.0mm legal threshold marker at ~8% of 13mm new -->
-                <div class="absolute top-0 bottom-0 left-[8%] w-0.5 bg-red-600 z-10" title="Seuil légal 1,0 mm"></div>
-                <div id="depthProgressBar" class="h-full bg-euroNavy rounded-full transition-all duration-500" style="width: 35%;"></div>
-              </div>
-              <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-1">
-                <span>0 mm</span>
-                <span class="text-red-600">1,0 mm (Légal)</span>
-                <span>13 mm (Neuf)</span>
+
+              <!-- Interactive Tread Depth Slider (0.5 mm to 14.0 mm) -->
+              <input id="depthMmSlider" type="range" min="0.5" max="14.0" step="0.5" value="4.8" class="euro-slider no-print" oninput="handleDepthSliderChange()" />
+
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span id="legalStatusText" class="text-emerald-700">Conforme (R314-1)</span>
+                <span class="text-slate-500">Neuf : ~13-14 mm</span>
               </div>
             </div>
 
@@ -537,14 +530,16 @@
         </div>
       </div>
 
-      <!-- 4. QUANTIFIED FINANCIAL & MILEAGE GAINS CALCULATOR -->
+      <!-- 4. QUANTIFIED FINANCIAL & MILEAGE GAINS CALCULATOR (FULLY CONFIGURABLE) -->
       <div class="bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden">
         <div class="bg-euroNavy px-4 py-3.5 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-xs flex items-center justify-center">3</span>
             <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide">Calculateur de Gains &amp; TCO Flotte</h2>
           </div>
-          <span class="text-[11px] font-bold text-slate-200 hidden sm:inline">Base : 550 €/pneu • 120 000 km/an • 35 L/100</span>
+          <button type="button" onclick="resetEconomicsDefaults()" class="no-print text-[11px] font-bold bg-white/15 hover:bg-white/25 text-euroYellow px-2.5 py-1 rounded-lg transition">
+            Valeurs standard
+          </button>
         </div>
 
         <div class="p-4 sm:p-5 space-y-5">
@@ -570,6 +565,31 @@
               <button type="button" onclick="setTireCount(6)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Tracteur (6 pneus)</button>
               <button type="button" onclick="setTireCount(12)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Ensemble 40T (12 pneus)</button>
               <button type="button" onclick="setTireCount(60)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">Flotte 5 ensembles (60)</button>
+            </div>
+          </div>
+
+          <!-- Configurable Fleet Exploitation Parameters -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-euroNavy">
+              Paramètres d'exploitation du client (modifiables en direct) :
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label for="paramAnnualKm" class="block text-[11px] font-bold text-slate-600 mb-1">Km / an / camion</label>
+                <input id="paramAnnualKm" type="number" step="5000" min="10000" max="400000" value="120000" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
+              </div>
+              <div>
+                <label for="paramTirePrice" class="block text-[11px] font-bold text-slate-600 mb-1">Prix pneu PL (€ HT)</label>
+                <input id="paramTirePrice" type="number" step="10" min="150" max="1500" value="550" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
+              </div>
+              <div>
+                <label for="paramFuelConso" class="block text-[11px] font-bold text-slate-600 mb-1">Conso (L / 100 km)</label>
+                <input id="paramFuelConso" type="number" step="0.5" min="15" max="70" value="35" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
+              </div>
+              <div>
+                <label for="paramFuelPrice" class="block text-[11px] font-bold text-slate-600 mb-1">Gasoil (€ HT / L)</label>
+                <input id="paramFuelPrice" type="number" step="0.05" min="0.80" max="3.50" value="1.70" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
+              </div>
             </div>
           </div>
 
@@ -601,7 +621,7 @@
           <div class="bg-euroNavy text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-4 border-euroYellow">
             <div>
               <div class="text-xs font-extrabold uppercase tracking-wider text-euroYellow">Gain Global Estimé (Carburant + Carcasse)</div>
-              <p class="text-xs text-slate-200 mt-0.5">Calculé sur une base annuelle de 120 000 km (consommation 35 L/100 km à 1,70 €/L HT).</p>
+              <p id="kpiFormulaSummary" class="text-xs text-slate-200 mt-0.5">Calculé sur une base annuelle de 120 000 km (consommation 35 L/100 km à 1,70 €/L HT).</p>
             </div>
             <div class="text-left sm:text-right shrink-0">
               <span id="kpiTotalGain" class="text-3xl sm:text-4xl font-black text-euroYellow">+ 810 €</span>
@@ -780,46 +800,6 @@
     </div>
   </div>
 
-  <!-- SETTINGS / GEMINI API KEY MODAL -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-euroNavy overflow-hidden">
-      <div class="bg-euroNavy px-4 py-3.5 flex items-center justify-between border-b-4 border-euroYellow">
-        <div class="flex items-center gap-2">
-          <span class="bg-euroYellow text-euroNavy font-black text-xs px-2 py-0.5 rounded">PARAMÈTRES IA</span>
-          <h3 class="text-white font-extrabold text-base">Analyse Vision IA &amp; Mode Terrain</h3>
-        </div>
-        <button type="button" onclick="closeSettingsModal()" class="text-white hover:text-euroYellow p-1 rounded-lg transition">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="p-4 sm:p-5 space-y-4 text-sm text-slate-800">
-        <div class="p-3 rounded-xl bg-amber-50 border border-euroYellow text-xs text-slate-800 font-medium leading-relaxed">
-          <strong>Fonctionnement hybride :</strong> Sans clé API, l'application utilise automatiquement le <strong>Mode Démonstration Terrain</strong> (diagnostic intelligent selon l'essieu sélectionné). Avec une clé Gemini API, vos photos réelles de pneus sont analysées par vision artificielle.
-        </div>
-
-        <div class="space-y-1.5">
-          <label for="geminiApiKeyInput" class="block text-xs font-extrabold uppercase text-euroNavy">
-            Clé API Google Gemini (Optionnelle)
-          </label>
-          <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-mono text-slate-900 focus:border-euroNavy focus:bg-white focus:outline-none" />
-          <p class="text-[11px] text-slate-500">Enregistrée uniquement en local sur votre téléphone (localStorage).</p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="clearApiKey()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-3 rounded-xl text-xs transition">
-            Effacer / Mode Terrain
-          </button>
-          <button type="button" onclick="saveApiKey()" class="w-full bg-euroYellow hover:bg-euroYellowDark text-euroNavy font-black py-2.5 px-3 rounded-xl text-xs shadow transition">
-            Enregistrer la clé
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- TOAST NOTIFICATION (Replaces alert) -->
   <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-euroNavy text-white border-2 border-euroYellow px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-extrabold flex items-center gap-2">
     <span class="w-2.5 h-2.5 rounded-full bg-euroYellow"></span>
@@ -828,21 +808,21 @@
 
   <script>
     /**
-     * EUROMASTER SCAN VI — PWA ENGINE, TECHNICAL DIAGNOSTIC & GEMINI VISION INTEGRATION
+     * EUROMASTER SCAN VI — PWA ENGINE, MANUAL TNPF DIAGNOSTIC & CONFIGURABLE TCO CALCULATOR
      */
 
     // 1. State Management
     let currentDiagnostic = null;
     let deferredInstallPrompt = null;
-    const STORAGE_KEY_API = 'euromaster_scan_vi_gemini_key';
     const STORAGE_KEY_AUTH = 'euromaster_scan_vi_unlocked_v1';
 
-    // Initialize Lock Screen, PWA Icons, Dynamic Web Manifest, Install Prompt & Saved API Key on load
+    // Initialize Lock Screen, PWA Icons, Dynamic Web Manifest, Install Prompt & Default TNPF Diagnostic on load
     window.addEventListener('DOMContentLoaded', () => {
       initAccessLock();
       initPwaManifestAndIcons();
-      refreshAiModeIndicator();
       checkStandaloneMode();
+      // Load initial diagnostic so CT can immediately adjust depth & parameters even before taking a photo
+      renderDiagnosticCard({ ...DIAGNOSTIC_PROFILES.bavures });
     });
 
     // Access Lock Screen Logic (Accepted variations of 'CT ERM' for mobile keyboard resilience)
@@ -1049,141 +1029,100 @@
       if (banner) banner.classList.add('hidden');
     }
 
-    // Settings Modal for Gemini API Key
-    function getStoredApiKey() {
-      try {
-        return (localStorage.getItem(STORAGE_KEY_API) || '').trim();
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function openSettingsModal() {
-      const input = document.getElementById('geminiApiKeyInput');
-      if (input) input.value = getStoredApiKey();
-      document.getElementById('settingsModal').classList.remove('hidden');
-    }
-
-    function closeSettingsModal() {
-      document.getElementById('settingsModal').classList.add('hidden');
-    }
-
-    function saveApiKey() {
-      const val = (document.getElementById('geminiApiKeyInput').value || '').trim();
-      try {
-        if (val) {
-          localStorage.setItem(STORAGE_KEY_API, val);
-          showToast('Clé API Gemini enregistrée — Analyse photo IA activée');
-        } else {
-          localStorage.removeItem(STORAGE_KEY_API);
-          showToast('Mode Démonstration Terrain activé');
-        }
-      } catch (e) {
-        showToast('Paramètre appliqué pour cette session');
-      }
-      refreshAiModeIndicator();
-      closeSettingsModal();
-    }
-
-    function clearApiKey() {
-      try {
-        localStorage.removeItem(STORAGE_KEY_API);
-      } catch (e) {}
-      const input = document.getElementById('geminiApiKeyInput');
-      if (input) input.value = '';
-      refreshAiModeIndicator();
-      showToast('Clé API effacée — Mode Démonstration Terrain actif');
-      closeSettingsModal();
-    }
-
-    function refreshAiModeIndicator() {
-      const key = getStoredApiKey();
-      const dot = document.getElementById('aiModeDot');
-      const label = document.getElementById('aiModeLabel');
-      if (!dot || !label) return;
-      if (key) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-        label.textContent = 'IA Vision : Active';
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-euroYellow';
-        label.textContent = 'Mode Terrain';
-      }
-    }
-
-    // Economic Reference Constants (Heavy Commercial Vehicle France)
-    const ECONOMICS = {
+    // Default Economic Reference Values (Heavy Commercial Vehicle France)
+    const DEFAULT_ECONOMICS = {
       tirePriceEur: 550,
       annualKmPerTruck: 120000,
       fuelConsumptionL100: 35,
       fuelPriceEurPerL: 1.70
     };
 
+    function getCurrentEconomics() {
+      const annualKm = Math.max(1000, Number(document.getElementById('paramAnnualKm')?.value) || DEFAULT_ECONOMICS.annualKmPerTruck);
+      const tirePrice = Math.max(50, Number(document.getElementById('paramTirePrice')?.value) || DEFAULT_ECONOMICS.tirePriceEur);
+      const fuelConso = Math.max(5, Number(document.getElementById('paramFuelConso')?.value) || DEFAULT_ECONOMICS.fuelConsumptionL100);
+      const fuelPrice = Math.max(0.1, Number(document.getElementById('paramFuelPrice')?.value) || DEFAULT_ECONOMICS.fuelPriceEurPerL);
+      return {
+        annualKmPerTruck: annualKm,
+        tirePriceEur: tirePrice,
+        fuelConsumptionL100: fuelConso,
+        fuelPriceEurPerL: fuelPrice
+      };
+    }
+
+    function resetEconomicsDefaults() {
+      document.getElementById('paramAnnualKm').value = DEFAULT_ECONOMICS.annualKmPerTruck;
+      document.getElementById('paramTirePrice').value = DEFAULT_ECONOMICS.tirePriceEur;
+      document.getElementById('paramFuelConso').value = DEFAULT_ECONOMICS.fuelConsumptionL100;
+      document.getElementById('paramFuelPrice').value = DEFAULT_ECONOMICS.fuelPriceEurPerL.toFixed(2);
+      updateCalculator();
+      showToast('Paramètres d’exploitation standard rétablis');
+    }
+
     // High-contrast SVG illustrations encoded safely via encodeURIComponent for the 6 TNPF field presets
     function buildPresetSvgDataUri(type) {
-      let treadDiagram = '';
       let badgeText = '';
       let subLabel = '';
+      let treadDiagram = '';
 
       if (type === 'bavures') {
         badgeText = 'TNPF : USURE CROISSANTE D’UN BORD À L’AUTRE AVEC BAVURES';
-        subLabel = 'Ripage latéral • Défaut de parallélisme ou désalignement essieux';
+        subLabel = 'Ripage latéral • Parallélisme ou alignement d’essieux hors tolérance';
         treadDiagram = `
-          <!-- Cross section showing progressive slope wear from one edge to the other -->
-          <path d="M135,120 L465,120 L470,182 L440,185 L440,150 L415,152 L415,188 L350,193 L350,155 L325,157 L325,196 L265,202 L265,160 L240,162 L240,205 L175,212 L175,165 L150,167 L150,215 L130,217 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <line x1="130" y1="222" x2="470" y2="186" stroke="#EF4444" stroke-width="5" stroke-dasharray="10,6"/>
-          <path d="M170,248 L230,240 M270,236 L330,228 M370,224 L430,216" stroke="#FFDD00" stroke-width="4" marker-end="url(#arrow)"/>
-          <text x="300" y="276" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">RIPAGE TRANSVERSAL &amp; BAVURES SUR ARÊTES</text>
+          <polygon points="150,115 450,82 450,255 150,255" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <line x1="225" y1="106" x2="225" y2="255" stroke="#0F172A" stroke-width="10"/>
+          <line x1="300" y1="98" x2="300" y2="255" stroke="#0F172A" stroke-width="10"/>
+          <line x1="375" y1="90" x2="375" y2="255" stroke="#0F172A" stroke-width="10"/>
+          <path d="M150,115 L142,108 L158,114 Z M225,106 L217,99 L233,105 Z M300,98 L292,91 L308,97 Z" fill="#EF4444"/>
+          <line x1="160" y1="74" x2="430" y2="74" stroke="#FFDD00" stroke-width="3" marker-end="url(#arrow)"/>
         `;
       } else if (type === 'ronde') {
-        badgeText = 'TNPF : USURE « RONDE » (DEUX ÉPAULES)';
-        subLabel = 'Pression insuffisante / Surcharge • Risque séparation interne';
+        badgeText = 'TNPF : USURE « RONDE » DES DEUX ÉPAULES';
+        subLabel = 'Sous-gonflage chronique ou surcharge • Échauffement carcasse';
         treadDiagram = `
-          <!-- Bulging sidewalls and worn shoulders, cupped center -->
-          <path d="M115,130 Q95,175 135,215 L185,215 L185,175 L210,175 L210,205 L285,205 L285,165 L315,165 L315,205 L390,205 L390,175 L415,175 L415,215 L465,215 Q505,175 485,130 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <rect x="125" y="195" width="65" height="22" rx="4" fill="#EF4444" opacity="0.85"/>
-          <rect x="410" y="195" width="65" height="22" rx="4" fill="#EF4444" opacity="0.85"/>
-          <text x="300" y="265" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">USURE DES 2 ÉPAULES + ÉCHAUFFEMENT (+18°C)</text>
+          <path d="M150,135 Q300,72 450,135 L450,255 L150,255 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <line x1="225" y1="108" x2="225" y2="255" stroke="#0F172A" stroke-width="10"/>
+          <line x1="300" y1="102" x2="300" y2="255" stroke="#0F172A" stroke-width="10"/>
+          <line x1="375" y1="108" x2="375" y2="255" stroke="#0F172A" stroke-width="10"/>
+          <circle cx="170" cy="128" r="14" fill="none" stroke="#EF4444" stroke-width="3"/>
+          <circle cx="430" cy="128" r="14" fill="none" stroke="#EF4444" stroke-width="3"/>
         `;
       } else if (type === 'creux') {
         badgeText = 'TNPF : USURE EN CREUX OU AU CENTRE';
-        subLabel = 'Pression trop importante par rapport à la charge réelle';
+        subLabel = 'Surgonflage (pression excessive par rapport à la charge à l’essieu)';
         treadDiagram = `
-          <!-- Crowned center wear -->
-          <path d="M145,130 L455,130 L460,192 L405,192 L405,155 L380,155 L380,204 L312,204 L312,184 L288,184 L288,204 L220,204 L220,155 L195,155 L195,192 L140,192 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <rect x="225" y="193" width="150" height="20" rx="4" fill="#EF4444" opacity="0.85"/>
-          <text x="300" y="258" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">SURGONFLAGE : BANDE CENTRALE LISSÉE</text>
+          <path d="M150,86 Q300,148 450,86 L450,255 L150,255 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <line x1="225" y1="106" x2="225" y2="255" stroke="#0F172A" stroke-width="10"/>
+          <line x1="300" y1="116" x2="300" y2="255" stroke="#0F172A" stroke-width="10"/>
+          <line x1="375" y1="106" x2="375" y2="255" stroke="#0F172A" stroke-width="10"/>
+          <circle cx="300" cy="116" r="18" fill="none" stroke="#F59E0B" stroke-width="3"/>
         `;
       } else if (type === 'dents_de_scie') {
-        badgeText = 'TNPF : USURE EN DENTS DE SCIE (LONGITUDINALE)';
-        subLabel = 'Couples moteur/freineur ou écart de pression en jumelage';
+        badgeText = 'TNPF : USURE EN DENTS DE SCIE';
+        subLabel = 'Couples moteur/freineur (ralentisseurs) ou écart de pression en jumelage';
         treadDiagram = `
-          <!-- Longitudinal sawtooth tread blocks -->
-          <path d="M130,125 L470,125 L470,185 L405,212 L405,165 L380,165 L380,185 L312,212 L312,165 L288,165 L288,185 L220,212 L220,165 L195,165 L195,185 L130,212 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <polygon points="130,212 195,185 195,212" fill="#EF4444" opacity="0.8"/>
-          <polygon points="220,212 288,185 288,212" fill="#EF4444" opacity="0.8"/>
-          <polygon points="312,212 380,185 380,212" fill="#EF4444" opacity="0.8"/>
-          <text x="300" y="262" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">ARÊTE VIVE / ARÊTE USÉE SUR CHAQUE PAIN DE GOMME</text>
+          <polygon points="150,112 210,88 210,112 270,88 270,112 330,88 330,112 390,88 390,112 450,88 450,255 150,255" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <line x1="240" y1="102" x2="240" y2="255" stroke="#0F172A" stroke-width="8"/>
+          <line x1="360" y1="102" x2="360" y2="255" stroke="#0F172A" stroke-width="8"/>
         `;
       } else if (type === 'rail_rib') {
-        badgeText = 'TNPF : USURE DITE « RAIL » / EFFONDREMENT RIB';
-        subLabel = 'Essieu non motorisé • Roulage autoroutier à usure lente';
+        badgeText = 'TNPF : USURE DITE « RAIL » / EFFONDREMENT D’UN RIB';
+        subLabel = 'Usure lente sur essieu porteur autoroutier • Permutation préventive';
         treadDiagram = `
-          <!-- Localized circumferential rib collapse -->
-          <path d="M140,120 L460,120 L460,208 L405,208 L405,165 L380,165 L380,182 L312,182 L312,165 L288,165 L288,208 L220,208 L220,165 L195,165 L195,208 L140,208 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <rect x="312" y="182" width="68" height="26" rx="4" fill="#F59E0B" opacity="0.85"/>
-          <text x="300" y="262" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="800" text-anchor="middle">EFFONDREMENT CIRCONFÉRENTIEL D’UN RIB</text>
+          <rect x="150" y="88" width="68" height="167" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="226" y="122" width="68" height="133" fill="#334155" stroke="#F59E0B" stroke-width="3"/>
+          <rect x="302" y="88" width="68" height="167" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <rect x="378" y="88" width="72" height="167" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
         `;
       } else {
-        badgeText = 'PROFIL : ÉLIGIBLE RECREUSAGE (3,5 MM)';
-        subLabel = 'Carcasse REGROOVABLE • Sous-couche exploitable';
+        badgeText = 'FENÊTRE OPTIMALE RECREUSAGE (3,5 MM — REGROOVABLE)';
+        subLabel = 'Approfondissement calibré +3,5 mm • +25 % de rendement kilométrique';
         treadDiagram = `
-          <!-- Uniform wear at 3.5mm with dashed regrooving zone -->
-          <path d="M140,115 L460,115 L460,200 L405,200 L405,175 L380,175 L380,200 L312,200 L312,175 L288,175 L288,200 L220,200 L220,175 L195,175 L195,200 L140,200 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-          <rect x="155" y="132" width="290" height="10" fill="#64748B"/>
-          <rect x="195" y="152" width="25" height="23" fill="none" stroke="#FFDD00" stroke-width="3" stroke-dasharray="5,3"/>
-          <rect x="288" y="152" width="24" height="23" fill="none" stroke="#FFDD00" stroke-width="3" stroke-dasharray="5,3"/>
-          <rect x="380" y="152" width="25" height="23" fill="none" stroke="#FFDD00" stroke-width="3" stroke-dasharray="5,3"/>
-          <text x="300" y="255" fill="#22C55E" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="middle">GAIN IMMÉDIAT : +3,5 MM DE SCULPTURE (+25% KM)</text>
+          <rect x="150" y="96" width="300" height="159" rx="6" fill="#1E293B" stroke="#10B981" stroke-width="3"/>
+          <rect x="215" y="96" width="16" height="65" fill="#10B981"/>
+          <rect x="292" y="96" width="16" height="65" fill="#10B981"/>
+          <rect x="369" y="96" width="16" height="65" fill="#10B981"/>
+          <line x1="150" y1="168" x2="450" y2="168" stroke="#FFDD00" stroke-width="2" stroke-dasharray="8 6"/>
         `;
       }
 
@@ -1337,10 +1276,11 @@
 
       const imageUri = buildPresetSvgDataUri(presetKey);
       const profile = DIAGNOSTIC_PROFILES[presetKey];
-      startScanSequence(imageUri, 'Cas Terrain Préréglé', profile, null);
+      displayCapturedPhoto(imageUri, 'Schéma Officiel TNPF');
+      renderDiagnosticCard({ ...profile });
     }
 
-    // 4. Handle Camera Capture or File Upload
+    // 4. Handle Camera Capture or File Upload (Pure visual capture without AI)
     function handleImageUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1353,282 +1293,85 @@
 
       const reader = new FileReader();
       reader.onload = function (e) {
-        const dataUrl = e.target.result;
-        // Extract base64 payload and mimeType for Gemini Vision API
-        const matches = dataUrl.match(/^data:(.+);base64,(.+)$/);
-        const imagePayload = matches ? { mimeType: matches[1], base64: matches[2] } : null;
-
-        startScanSequence(dataUrl, 'Photo Caméra / Parc', null, imagePayload);
+        displayCapturedPhoto(e.target.result, 'Photo Pneu Terrain');
+        showToast('Photo enregistrée — Sélectionnez l’usure TNPF et les mm restants');
+        const diagSection = document.getElementById('diagnosticSection');
+        if (diagSection) diagSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
       reader.readAsDataURL(file);
     }
 
-    // 5. Execute Scan Animation + Gemini Vision API (if photo uploaded)
-    async function startScanSequence(imageSrc, sourceLabel, presetProfile, imagePayload) {
+    // 5. Display Photo / Schema Preview cleanly without AI overlay
+    function displayCapturedPhoto(imageSrc, sourceLabel) {
       const scannerSection = document.getElementById('scannerSection');
-      const diagnosticSection = document.getElementById('diagnosticSection');
       const previewImage = document.getElementById('previewImage');
-      const scanOverlay = document.getElementById('scanOverlay');
-      const scanLaser = document.getElementById('scanLaser');
-      const scanTelemetryBox = document.getElementById('scanTelemetryBox');
-      const scanTelemetryText = document.getElementById('scanTelemetryText');
-      const scanStatusTitle = document.getElementById('scanStatusTitle');
-      const scanStatusDot = document.getElementById('scanStatusDot');
       const scanSourceBadge = document.getElementById('scanSourceBadge');
 
       previewImage.src = imageSrc;
       scanSourceBadge.textContent = sourceLabel;
       scannerSection.classList.remove('hidden');
-      diagnosticSection.classList.add('hidden');
-      scanOverlay.classList.remove('hidden');
-      scanLaser.classList.remove('hidden');
-      scanTelemetryBox.classList.remove('hidden');
-      scanStatusTitle.textContent = 'Analyse Vision IA en cours...';
-      scanStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-euroYellow animate-ping';
-
-      scannerSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-      // Telemetry progress messages
-      const steps = [
-        'Comparaison hauteur centre vs épaules...',
-        'Détection usure pression / parallélisme...',
-        'Calcul potentiel recreusage & gains TCO...'
-      ];
-      let stepIdx = 0;
-      scanTelemetryText.textContent = steps[0];
-      const stepTimer = setInterval(() => {
-        stepIdx = (stepIdx + 1) % steps.length;
-        scanTelemetryText.textContent = steps[stepIdx];
-      }, 650);
-
-      let resolvedDiagnostic = presetProfile ? { ...presetProfile, engineSource: 'Cas Terrain Préréglé' } : null;
-      const userApiKey = getStoredApiKey();
-      let apiErrorReason = '';
-
-      // If user uploaded a real photo and configured a Gemini API key, call Gemini Vision
-      if (!resolvedDiagnostic && imagePayload && userApiKey) {
-        try {
-          const aiResult = await analyzeTireWithGemini(imagePayload.base64, imagePayload.mimeType, userApiKey);
-          if (aiResult && !aiResult.error) {
-            resolvedDiagnostic = { ...aiResult, engineSource: 'Analyse Vision IA Gemini' };
-          } else if (aiResult && aiResult.error) {
-            apiErrorReason = aiResult.error;
-          }
-        } catch (err) {
-          apiErrorReason = 'Erreur réseau API';
-        }
-      }
-
-      // Fallback if offline or no API key configured (Smart Field Demo Mode)
-      if (!resolvedDiagnostic) {
-        const axle = document.getElementById('axleSelect').value;
-        let fallbackBase = DIAGNOSTIC_PROFILES.creux;
-        if (axle.includes('Remorque')) {
-          fallbackBase = DIAGNOSTIC_PROFILES.rail_rib;
-        } else if (axle.includes('Moteur')) {
-          fallbackBase = DIAGNOSTIC_PROFILES.dents_de_scie;
-        } else {
-          fallbackBase = DIAGNOSTIC_PROFILES.bavures;
-        }
-
-        const reasonLabel = !userApiKey
-          ? 'Mode Terrain TNPF (sans clé API — ajustez ci-dessous)'
-          : `Mode Terrain TNPF (repli API : ${apiErrorReason || 'indisponible'})`;
-
-        resolvedDiagnostic = { ...fallbackBase, engineSource: reasonLabel };
-        if (!userApiKey) {
-          showToast('Aucune clé API : mode terrain TNPF actif (ajustable en 1 clic)');
-        } else if (apiErrorReason) {
-          showToast(`Erreur clé API (${apiErrorReason}) — Bascule en mode terrain`);
-        }
-      }
-
-      // Ensure minimum scan visual feedback (1.4s)
-      await new Promise(resolve => setTimeout(resolve, 1400));
-      clearInterval(stepTimer);
-
-      // Update scanner HUD to "Completed"
-      scanLaser.classList.add('hidden');
-      scanTelemetryBox.classList.add('hidden');
-      scanStatusTitle.textContent = 'Diagnostic Terminé • Analyse Validée';
-      scanStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-
-      // Render Diagnostic Card & Calculator
-      renderDiagnosticCard(resolvedDiagnostic);
     }
 
-    // Allow CT to switch diagnostic profile on the spot (Official TNPF Nomenclature)
-    function applyManualProfile(profileKey) {
+    function toggleGridOverlay() {
+      const overlay = document.getElementById('scanOverlay');
+      if (overlay) overlay.classList.toggle('hidden');
+    }
+
+    // 6. Handle Manual TNPF Profile Selection & Custom Remaining Tread Depth (mm)
+    function handleManualProfileChange(profileKey) {
       const base = DIAGNOSTIC_PROFILES[profileKey];
       if (!base) return;
-      renderDiagnosticCard({
-        ...base,
-        engineSource: 'Constat visuel TNPF validé par CT'
-      });
-      showToast(`Diagnostic TNPF : ${base.patternTitle}`);
+      renderDiagnosticCard({ ...base });
+      showToast(`Profil TNPF : ${base.patternTitle}`);
     }
 
-    // 6. Real Gemini API Vision Call Aligned with Official TNPF Poids Lourds Guide
-    async function analyzeTireWithGemini(base64Data, mimeType, apiKey) {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+    function handleDepthSliderChange() {
+      if (!currentDiagnostic) return;
+      const newDepth = parseFloat(document.getElementById('depthMmSlider').value) || 1.0;
+      currentDiagnostic.remainingDepthMm = newDepth;
+      updateDepthDisplay(newDepth);
+    }
 
-      const axleContext = document.getElementById('axleSelect').value;
-      const systemPrompt = `Tu es un expert technique pneumatique Poids Lourds (VI) chez Euromaster France.
-Analyse attentivement la photo de bande de roulement de pneu poids lourd fournie (essieu : ${axleContext}) en utilisant strictement la nomenclature officielle du TNPF (Travaux de Normalisation des Pneumatiques pour la France) :
+    function adjustDepthMm(delta) {
+      const slider = document.getElementById('depthMmSlider');
+      if (!slider) return;
+      const current = parseFloat(slider.value) || 4.0;
+      const updated = Math.max(0.5, Math.min(14.0, Math.round((current + delta) * 10) / 10));
+      slider.value = updated;
+      handleDepthSliderChange();
+    }
 
-1. USURE EN CREUX OU AU CENTRE (Surgonflage) : Usure plus prononcée au centre de la bande de roulement qu'aux deux épaules. Origine : pression trop importante par rapport à la charge réelle (rapport charge/pression).
-   -> Prestation Euromaster obligatoire : "Ajustement Pression à froid / Abaques Charge" (NE PAS proposer de géométrie pour un surgonflage).
-2. USURE « RONDE » (Sous-gonflage / Surcharge) : Usure plus prononcée sur les deux épaules qu'au centre de la bande de roulement. Origine : roulage à pression insuffisante (fuite, valve, rallonge) et/ou surcharge, risque de séparations internes.
-   -> Prestation Euromaster obligatoire : "Recherche fuite + Mise à pression + Contrôle Valves".
-3. USURE CROISSANTE D'UN BORD À L'AUTRE AVEC BAVURES (Parallélisme / Ripage) : Usure croissante d'un bord à l'autre avec bavures sur un côté des arêtes (et/ou aspect peau de pêche). Origine : roulage en ripage provoqué par un parallélisme incorrect ou désalignement des essieux.
-   -> Prestation Euromaster obligatoire : "Géométrie Laser PL + Retournement / Permutation".
-4. USURE CROISSANTE D'UN BORD À L'AUTRE D'ASPECT LISSE (Carrossage / Flexion) : Usure lisse et régulière d'un bord à l'autre sans bavure longitudinale. Origine : carrossage excessif ou flexion de l'essieu sous charge.
-   -> Prestation Euromaster obligatoire : "Contrôle Géométrie + Retournement sur Jante / Permutation".
-5. USURE EN DENTS DE SCIE : Chaque pain de gomme présente une arête vive et une arête plus usée. Origine : couples moteur/freineur (ralentisseurs) ou jumelage d'enveloppes dissemblables / différence de pression entre jumelés.
-   -> Prestation Euromaster obligatoire : "Appairage Jumelage + Permutation / Retournement".
-6. USURE DITE « RAIL » OU EFFONDREMENT D'UN RIB : Usure circonférentielle localisée sur un rib (essieux non motorisés sur autoroutes, usure lente accentuée par sous-pression).
-   -> Prestation Euromaster obligatoire : "Permutation + Retournement sur Jante + Pression".
-7. PLAT DE FREINAGE / CASSURES EN FOND DE SCULPTURE / COUPURES CHANTIER : Usure très localisée (blocage roue) ou cassures/coupures multiples (trottoirs, chantiers).
-   -> Prestation Euromaster obligatoire : "Contrôle Sécurité Carcasse + Vérification Freinage / Adaptation Profil".
-8. USURE RÉGULIÈRE À 3,0–4,5 MM : Éligible au recreusage (carcasse Regroovable).
-   -> Prestation Euromaster obligatoire : "Recreusage sur Parc (Atelier Mobile VI)".
+    function updateDepthDisplay(depthMm) {
+      const remainingDepthValue = document.getElementById('remainingDepthValue');
+      const legalStatusText = document.getElementById('legalStatusText');
 
-Règles métier Euromaster VI :
-- Seuil légal PL en France : 1,0 mm (Code de la route R314-1). Écart max jumelage : < 5 mm.
-- Base économique : 550 € par pneu PL, 120 000 km/an, 35 L/100 km.
-- Utilise le nom exact de l'usure TNPF dans "patternTitle" et formule l'argumentaire CAP (Constat, Avantage, Preuve) en français.`;
+      remainingDepthValue.textContent = `${depthMm.toFixed(1).replace('.', ',')} mm`;
 
-      const userPrompt = "Observe attentivement la hauteur de gomme au centre par rapport aux deux épaules, la présence éventuelle de bavures ou de dents de scie sur cette photo de pneu poids lourd. Identifie l'usure exacte selon le référentiel TNPF et génère le diagnostic JSON.";
-
-      const payload = {
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { text: userPrompt },
-              {
-                inlineData: {
-                  mimeType: mimeType,
-                  data: base64Data
-                }
-              }
-            ]
-          }
-        ],
-        systemInstruction: {
-          parts: [{ text: systemPrompt }]
-        },
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              patternTitle: { type: "STRING" },
-              severityLabel: { type: "STRING" },
-              severityLevel: { type: "STRING", enum: ["CRITICAL", "WARNING", "OPPORTUNITY"] },
-              technicalCause: { type: "STRING" },
-              remainingDepthMm: { type: "NUMBER" },
-              legalStatusText: { type: "STRING" },
-              prestationTitle: { type: "STRING" },
-              prestationDetails: { type: "STRING" },
-              fuelSavingPctPerTire: { type: "NUMBER" },
-              kmGainPerTire: { type: "NUMBER" },
-              replacementAvoidedRatio: { type: "NUMBER" },
-              spokenHook: { type: "STRING" },
-              capCaract: { type: "STRING" },
-              capAvantage: { type: "STRING" },
-              capPreuve: { type: "STRING" }
-            },
-            required: [
-              "patternTitle", "severityLabel", "severityLevel", "technicalCause",
-              "remainingDepthMm", "legalStatusText", "prestationTitle", "prestationDetails",
-              "fuelSavingPctPerTire", "kmGainPerTire", "replacementAvoidedRatio",
-              "spokenHook", "capCaract", "capAvantage", "capPreuve"
-            ]
-          }
-        }
-      };
-
-      const delays = [1000, 2000, 4000];
-      let lastError = 'Erreur inconnue';
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) {
-            lastError = response.status === 400 || response.status === 403 ? 'Clé API invalide' : `HTTP ${response.status}`;
-            throw new Error(lastError);
-          }
-
-          const result = await response.json();
-          const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!rawJsonText) {
-            lastError = 'Réponse IA vide';
-            return { error: lastError };
-          }
-
-          const parsed = JSON.parse(rawJsonText);
-          let severityColor = 'bg-amber-600 text-white';
-          let legalStatusClass = 'text-amber-700';
-          if (parsed.severityLevel === 'CRITICAL') {
-            severityColor = 'bg-red-600 text-white';
-            legalStatusClass = 'text-red-700';
-          } else if (parsed.severityLevel === 'OPPORTUNITY') {
-            severityColor = 'bg-emerald-600 text-white';
-            legalStatusClass = 'text-emerald-700';
-          }
-
-          const safeDepth = Math.max(0.5, Math.min(13.0, Number(parsed.remainingDepthMm) || 4.0));
-          const safeFuelPct = Math.max(0.001, Math.min(0.01, Number(parsed.fuelSavingPctPerTire) || 0.004));
-          const safeKmGain = Math.max(5000, Math.min(45000, Number(parsed.kmGainPerTire) || 25000));
-          const safeRepRatio = Math.max(0.10, Math.min(0.45, Number(parsed.replacementAvoidedRatio) || 0.25));
-
-          return {
-            id: 'ai_vision',
-            patternTitle: parsed.patternTitle,
-            severityLabel: parsed.severityLabel,
-            severityColor,
-            technicalCause: parsed.technicalCause,
-            remainingDepthMm: safeDepth,
-            legalStatusText: parsed.legalStatusText,
-            legalStatusClass,
-            prestationTitle: parsed.prestationTitle,
-            prestationDetails: parsed.prestationDetails,
-            fuelSavingPctPerTire: safeFuelPct,
-            kmGainPerTire: safeKmGain,
-            replacementAvoidedRatio: safeRepRatio,
-            spokenHook: parsed.spokenHook,
-            capCaract: parsed.capCaract,
-            capAvantage: parsed.capAvantage,
-            capPreuve: parsed.capPreuve
-          };
-        } catch (e) {
-          if (attempt < delays.length) {
-            await new Promise(res => setTimeout(res, delays[attempt]));
-          } else {
-            return { error: lastError };
-          }
-        }
+      if (depthMm <= 1.0) {
+        legalStatusText.textContent = 'SOUS SEUIL LÉGAL (1,0 mm) — Remplacement immédiat';
+        legalStatusText.className = 'text-xs font-black text-red-700';
+      } else if (depthMm <= 2.5) {
+        legalStatusText.textContent = 'Proche limite légale (1,0 mm) — À planifier';
+        legalStatusText.className = 'text-xs font-extrabold text-amber-700';
+      } else if (depthMm <= 4.5) {
+        legalStatusText.textContent = 'Fenêtre idéale recreusage (+3 à 4 mm)';
+        legalStatusText.className = 'text-xs font-extrabold text-emerald-700';
+      } else {
+        legalStatusText.textContent = 'Conforme Code de la route (R314-1)';
+        legalStatusText.className = 'text-xs font-extrabold text-emerald-700';
       }
-      return { error: lastError };
     }
 
-    // 8. Render Diagnostic Card UI
+    // 7. Render Diagnostic Card UI
     function renderDiagnosticCard(diag) {
       currentDiagnostic = diag;
 
       const diagnosticSection = document.getElementById('diagnosticSection');
       const severityBadge = document.getElementById('severityBadge');
-      const diagnosticEngineBadge = document.getElementById('diagnosticEngineBadge');
+      const tnpfSelect = document.getElementById('tnpfProfileSelect');
       const patternTitle = document.getElementById('patternTitle');
       const technicalCause = document.getElementById('technicalCause');
-      const remainingDepthValue = document.getElementById('remainingDepthValue');
-      const legalStatusText = document.getElementById('legalStatusText');
-      const depthProgressBar = document.getElementById('depthProgressBar');
+      const depthSlider = document.getElementById('depthMmSlider');
       const prestationTitle = document.getElementById('prestationTitle');
       const prestationDetails = document.getElementById('prestationDetails');
       const spokenHookText = document.getElementById('spokenHookText');
@@ -1636,31 +1379,20 @@ Règles métier Euromaster VI :
       const capAvantage = document.getElementById('capAvantage');
       const capPreuve = document.getElementById('capPreuve');
 
+      if (tnpfSelect && diag.id) {
+        tnpfSelect.value = diag.id;
+      }
+
       severityBadge.textContent = diag.severityLabel;
       severityBadge.className = `px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow ${diag.severityColor}`;
-
-      if (diagnosticEngineBadge) {
-        diagnosticEngineBadge.textContent = diag.engineSource || 'Diagnostic Terrain';
-      }
 
       patternTitle.textContent = diag.patternTitle;
       technicalCause.textContent = diag.technicalCause;
 
-      // Format depth in French comma notation
-      remainingDepthValue.textContent = `${diag.remainingDepthMm.toFixed(1).replace('.', ',')} mm`;
-      legalStatusText.textContent = diag.legalStatusText;
-      legalStatusText.className = `text-xs font-extrabold ${diag.legalStatusClass}`;
-
-      // Progress bar relative to 13mm new truck tire
-      const pct = Math.min(100, Math.max(4, (diag.remainingDepthMm / 13) * 100));
-      depthProgressBar.style.width = `${pct}%`;
-      if (diag.remainingDepthMm <= 1.5) {
-        depthProgressBar.className = 'h-full bg-red-600 rounded-full transition-all duration-500';
-      } else if (diag.remainingDepthMm <= 4.0) {
-        depthProgressBar.className = 'h-full bg-emerald-600 rounded-full transition-all duration-500';
-      } else {
-        depthProgressBar.className = 'h-full bg-euroNavy rounded-full transition-all duration-500';
+      if (depthSlider) {
+        depthSlider.value = diag.remainingDepthMm;
       }
+      updateDepthDisplay(diag.remainingDepthMm);
 
       prestationTitle.textContent = diag.prestationTitle;
       prestationDetails.textContent = diag.prestationDetails;
@@ -1674,10 +1406,9 @@ Règles métier Euromaster VI :
       updateCalculator();
 
       diagnosticSection.classList.remove('hidden');
-      diagnosticSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // 9. Interactive Financial & Mileage Gains Calculator
+    // 8. Interactive Financial & Mileage Gains Calculator
     function setTireCount(count) {
       const slider = document.getElementById('tireCountSlider');
       slider.value = count;
@@ -1687,6 +1418,7 @@ Règles métier Euromaster VI :
     function updateCalculator() {
       if (!currentDiagnostic) return;
 
+      const econ = getCurrentEconomics();
       const tireCount = parseInt(document.getElementById('tireCountSlider').value, 10) || 1;
       const badge = document.getElementById('tireCountBadge');
 
@@ -1702,19 +1434,20 @@ Règles métier Euromaster VI :
       }
       badge.textContent = contextLabel;
 
-      // Annual fuel consumption per truck = 120,000 km * (35L / 100) = 42,000 L/year
-      const annualLitersPerTruck = (ECONOMICS.annualKmPerTruck / 100) * ECONOMICS.fuelConsumptionL100;
-      const annualFuelCostPerTruck = annualLitersPerTruck * ECONOMICS.fuelPriceEurPerL;
+      // Annual fuel consumption per truck based on user-configured parameters
+      const annualLitersPerTruck = (econ.annualKmPerTruck / 100) * econ.fuelConsumptionL100;
+      const annualFuelCostPerTruck = annualLitersPerTruck * econ.fuelPriceEurPerL;
 
       // Fuel savings
       const litersSaved = Math.round(annualLitersPerTruck * currentDiagnostic.fuelSavingPctPerTire * tireCount);
       const fuelSavedEur = Math.round(annualFuelCostPerTruck * currentDiagnostic.fuelSavingPctPerTire * tireCount);
 
-      // Mileage gained
-      const totalKmGained = Math.round(currentDiagnostic.kmGainPerTire * tireCount);
+      // Mileage gained scaled proportionally to annual truck mileage
+      const kmScaleFactor = econ.annualKmPerTruck / DEFAULT_ECONOMICS.annualKmPerTruck;
+      const totalKmGained = Math.round(currentDiagnostic.kmGainPerTire * kmScaleFactor * tireCount);
 
-      // Avoided tire replacement value (based on 550€ per tire)
-      const replacementSavedEur = Math.round(ECONOMICS.tirePriceEur * currentDiagnostic.replacementAvoidedRatio * tireCount);
+      // Avoided tire replacement value based on configured tire price
+      const replacementSavedEur = Math.round(econ.tirePriceEur * currentDiagnostic.replacementAvoidedRatio * tireCount);
 
       // Total financial gain
       const totalGainEur = fuelSavedEur + replacementSavedEur;
@@ -1727,114 +1460,108 @@ Règles métier Euromaster VI :
       document.getElementById('kpiKmSub').textContent = `Potentiel cumulé sur ${tireCount} pneu${tireCount > 1 ? 's' : ''}`;
 
       document.getElementById('kpiReplacementSaved').textContent = `${replacementSavedEur.toLocaleString('fr-FR')} €`;
-      document.getElementById('kpiReplacementSub').textContent = `Base ${ECONOMICS.tirePriceEur} € HT / pneu neuf PL`;
+      document.getElementById('kpiReplacementSub').textContent = `Base ${econ.tirePriceEur.toLocaleString('fr-FR')} € HT / pneu neuf PL`;
 
       document.getElementById('kpiTotalGain').textContent = `+ ${totalGainEur.toLocaleString('fr-FR')} €`;
+      document.getElementById('kpiFormulaSummary').textContent = `Calculé sur ${econ.annualKmPerTruck.toLocaleString('fr-FR')} km/an (conso ${econ.fuelConsumptionL100.toString().replace('.', ',')} L/100 km à ${econ.fuelPriceEurPerL.toFixed(2).replace('.', ',')} €/L HT).`;
     }
 
-    // 10. Copy Sales Pitch to Clipboard (iframe-safe execCommand fallback)
+    // 9. Clipboard & Client Summary Report Functions
+    function copyTextFallback(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(textArea);
+    }
+
     function copyPitchToClipboard() {
       if (!currentDiagnostic) return;
-      const textToCopy = [
+      const fullPitch = [
         `DIAGNOSTIC EUROMASTER VI — ${currentDiagnostic.patternTitle}`,
+        `Préconisation : ${currentDiagnostic.prestationTitle}`,
         `Accroche : ${currentDiagnostic.spokenHook}`,
         `• Constat : ${currentDiagnostic.capCaract}`,
         `• Avantage : ${currentDiagnostic.capAvantage}`,
         `• Preuve : ${currentDiagnostic.capPreuve}`
       ].join('\n');
 
-      copyTextSafely(textToCopy);
-      const btnText = document.getElementById('copyBtnText');
-      btnText.textContent = 'Copié !';
+      copyTextFallback(fullPitch);
+      const label = document.getElementById('copyBtnText');
+      if (label) {
+        label.textContent = 'Copié !';
+        setTimeout(() => { label.textContent = 'Copier'; }, 2000);
+      }
       showToast('Argumentaire CAP copié dans le presse-papiers');
-      setTimeout(() => { btnText.textContent = 'Copier'; }, 2000);
     }
 
-    // 11. Client Summary Modal & Report Generation
-    function buildClientReportText() {
-      if (!currentDiagnostic) return '';
-      const clientName = document.getElementById('clientNameInput').value.trim() || 'Client Flotte / Transport';
-      const plate = document.getElementById('plateInput').value.trim().toUpperCase() || 'Non renseignée';
-      const axle = document.getElementById('axleSelect').value;
-      const tireCount = document.getElementById('tireCountBadge').textContent;
-      const fuelGain = document.getElementById('kpiFuelSaved').textContent;
-      const kmGain = document.getElementById('kpiKmGained').textContent;
-      const repGain = document.getElementById('kpiReplacementSaved').textContent;
-      const totalGain = document.getElementById('kpiTotalGain').textContent;
+    function buildFormattedReportText() {
+      const client = (document.getElementById('clientNameInput')?.value || '').trim() || 'Client Flotte / Transporteur';
+      const plate = (document.getElementById('plateInput')?.value || '').trim().toUpperCase() || 'Non renseignée';
+      const axle = document.getElementById('axleSelect')?.value || 'Essieu Directeur (AV)';
+      const tireCount = document.getElementById('tireCountBadge')?.textContent?.trim() || '2 pneus';
+      const fuelSaved = document.getElementById('kpiFuelSaved')?.textContent?.trim() || '+ 0 €';
+      const kmGained = document.getElementById('kpiKmGained')?.textContent?.trim() || '+ 0 km';
+      const replacementSaved = document.getElementById('kpiReplacementSaved')?.textContent?.trim() || '0 €';
+      const totalGain = document.getElementById('kpiTotalGain')?.textContent?.trim() || '+ 0 €';
+      const depthStr = `${(currentDiagnostic?.remainingDepthMm || 4.0).toFixed(1).replace('.', ',')} mm`;
       const today = new Date().toLocaleDateString('fr-FR');
 
-      return `EUROMASTER FRANCE — COMPTE-RENDU DIAGNOSTIC POIDS LOURDS
-Date : ${today} | Client : ${clientName}
-Véhicule / Immat. : ${plate} | Position : ${axle}
-
-1. CONSTAT TECHNIQUE BANDE DE ROULEMENT
-• Anomalie / État : ${currentDiagnostic.patternTitle}
-• Profondeur résiduelle estimée : ${currentDiagnostic.remainingDepthMm.toFixed(1).replace('.', ',')} mm (Seuil légal : 1,0 mm)
-• Analyse : ${currentDiagnostic.technicalCause}
-
-2. PRÉCONISATION EUROMASTER VI
-• Intervention recommandée : ${currentDiagnostic.prestationTitle}
-• Détail : ${currentDiagnostic.prestationDetails}
-
-3. GAINS ESTIMÉS (${tireCount})
-• Économie carburant annuelle : ${fuelGain}
-• Potentiel kilométrique préservé : ${kmGain}
-• Économie remplacement pneumatique : ${repGain}
-=> GAIN GLOBAL ESTIMÉ : ${totalGain}
-
-Votre Conseiller Technique Poids Lourds Euromaster`;
+      return [
+        `EUROMASTER VI — COMPTE-RENDU VISITE DE PARC (${today})`,
+        `Client : ${client} | Immat. : ${plate} | Position : ${axle}`,
+        `--------------------------------------------------`,
+        `CONSTAT TECHNIQUE (Référentiel TNPF) :`,
+        `• Anomalie : ${currentDiagnostic?.patternTitle || ''}`,
+        `• Profondeur mesurée : ${depthStr} (Seuil légal PL : 1,0 mm)`,
+        `• Cause : ${currentDiagnostic?.technicalCause || ''}`,
+        `• Préconisation Euromaster : ${currentDiagnostic?.prestationTitle || ''}`,
+        `--------------------------------------------------`,
+        `ESTIMATION DES GAINS TCO (${tireCount}) :`,
+        `• Économie carburant / an : ${fuelSaved}`,
+        `• Potentiel kilométrique préservé : ${kmGained}`,
+        `• Valeur remplacement évité : ${replacementSaved}`,
+        `=> GAIN GLOBAL ESTIMÉ : ${totalGain}`
+      ].join('\n');
     }
 
     function openReportModal() {
       if (!currentDiagnostic) return;
-      const clientName = document.getElementById('clientNameInput').value.trim() || 'Client Flotte / Transport';
-      const plate = document.getElementById('plateInput').value.trim().toUpperCase() || 'Non renseignée';
-      const axle = document.getElementById('axleSelect').value;
-      const tireCount = document.getElementById('tireCountBadge').textContent;
-      const fuelGain = document.getElementById('kpiFuelSaved').textContent;
-      const kmGain = document.getElementById('kpiKmGained').textContent;
-      const totalGain = document.getElementById('kpiTotalGain').textContent;
-      const today = new Date().toLocaleDateString('fr-FR');
+      const client = (document.getElementById('clientNameInput')?.value || '').trim() || 'Client Flotte / Transporteur';
+      const plate = (document.getElementById('plateInput')?.value || '').trim().toUpperCase() || 'Non renseignée';
+      const axle = document.getElementById('axleSelect')?.value || 'Essieu Directeur (AV)';
+      const tireCount = document.getElementById('tireCountBadge')?.textContent?.trim() || '2 pneus';
+      const fuelSaved = document.getElementById('kpiFuelSaved')?.textContent?.trim() || '+ 0 €';
+      const kmGained = document.getElementById('kpiKmGained')?.textContent?.trim() || '+ 0 km';
+      const replacementSaved = document.getElementById('kpiReplacementSaved')?.textContent?.trim() || '0 €';
+      const totalGain = document.getElementById('kpiTotalGain')?.textContent?.trim() || '+ 0 €';
+      const depthStr = `${(currentDiagnostic.remainingDepthMm || 4.0).toFixed(1).replace('.', ',')} mm`;
 
-      const modalBody = document.getElementById('reportModalBody');
-      modalBody.innerHTML = `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1">
-          <div class="flex justify-between text-xs font-bold text-slate-500">
-            <span>RELEVÉ DE PARC VI</span>
-            <span>${today}</span>
-          </div>
-          <div class="font-black text-euroNavy text-base">${clientName}</div>
-          <div class="text-xs font-semibold text-slate-700">Immat. : <strong>${plate}</strong> • Position : <strong>${axle}</strong></div>
+      const body = document.getElementById('reportModalBody');
+      body.innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-1">
+          <div class="text-xs font-extrabold uppercase text-slate-500">Véhicule &amp; Parc</div>
+          <div class="font-black text-euroNavy text-base">${client}</div>
+          <div class="text-xs font-bold text-slate-700">Immatriculation : <span class="text-euroNavy">${plate}</span> • ${axle}</div>
         </div>
-
-        <div class="space-y-1.5">
-          <div class="text-xs font-extrabold uppercase text-euroNavy">1. Diagnostic &amp; Mesure</div>
-          <div class="p-3 rounded-xl border border-slate-200 bg-white">
-            <div class="font-extrabold text-slate-900">${currentDiagnostic.patternTitle}</div>
-            <div class="text-xs text-slate-600 mt-1">Profondeur estimée : <strong>${currentDiagnostic.remainingDepthMm.toFixed(1).replace('.', ',')} mm</strong> (Seuil légal 1,0 mm)</div>
-            <div class="text-xs text-slate-700 mt-1">${currentDiagnostic.technicalCause}</div>
-          </div>
+        <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-200 space-y-1.5">
+          <div class="text-xs font-extrabold uppercase text-euroNavy">Constat &amp; Préconisation Euromaster</div>
+          <div class="font-extrabold text-slate-900">${currentDiagnostic.patternTitle}</div>
+          <div class="text-xs text-slate-700">Profondeur relevée à la jauge : <strong>${depthStr}</strong> (Seuil légal : 1,0 mm)</div>
+          <div class="text-xs font-extrabold text-euroNavy pt-1">Action recommandée : ${currentDiagnostic.prestationTitle}</div>
         </div>
-
-        <div class="space-y-1.5">
-          <div class="text-xs font-extrabold uppercase text-euroNavy">2. Préconisation Euromaster</div>
-          <div class="p-3 rounded-xl bg-blue-50 border border-euroNavy/20">
-            <div class="font-extrabold text-euroNavy">${currentDiagnostic.prestationTitle}</div>
-            <div class="text-xs text-slate-700 mt-1">${currentDiagnostic.prestationDetails}</div>
-          </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="text-xs font-extrabold uppercase text-euroNavy">3. Bilan Économique (${tireCount})</div>
-          <div class="p-3.5 rounded-xl bg-euroNavy text-white flex items-center justify-between">
-            <div class="text-xs space-y-0.5">
-              <div>Carburant : <strong class="text-emerald-300">${fuelGain}</strong></div>
-              <div>Kilométrage : <strong class="text-white">${kmGain}</strong></div>
-            </div>
-            <div class="text-right">
-              <div class="text-[10px] uppercase text-euroYellow font-bold">Gain Total Estimé</div>
-              <div class="text-2xl font-black text-euroYellow">${totalGain}</div>
-            </div>
+        <div class="bg-euroNavy text-white rounded-xl p-3.5 space-y-2">
+          <div class="text-xs font-extrabold uppercase text-euroYellow">Gains TCO estimés (${tireCount})</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>Carburant / an : <strong class="text-emerald-300">${fuelSaved}</strong></div>
+            <div>Km préservés : <strong>${kmGained}</strong></div>
+            <div>Carcasse évitée : <strong>${replacementSaved}</strong></div>
+            <div>Total estimé : <strong class="text-euroYellow text-sm">${totalGain}</strong></div>
           </div>
         </div>
       `;
@@ -1847,41 +1574,29 @@ Votre Conseiller Technique Poids Lourds Euromaster`;
     }
 
     function copyReportSummary() {
-      const reportText = buildClientReportText();
-      copyTextSafely(reportText);
+      const summary = buildFormattedReportText();
+      copyTextFallback(summary);
       const label = document.getElementById('copyReportBtnLabel');
-      label.textContent = 'Résumé copié !';
-      showToast('Compte-rendu client copié (prêt pour email ou SMS)');
-      setTimeout(() => { label.textContent = 'Copier le résumé (Email / SMS)'; }, 2200);
-    }
-
-    // Safe clipboard copy compatible with iframe sandboxes
-    function copyTextSafely(text) {
-      const textArea = document.createElement('textarea');
-      textArea.value = text;
-      textArea.style.position = 'fixed';
-      textArea.style.left = '-9999px';
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      try {
-        document.execCommand('copy');
-      } catch (err) {
-        // Ignore if blocked
+      if (label) {
+        label.textContent = 'Résumé copié !';
+        setTimeout(() => { label.textContent = 'Copier le résumé (Email / SMS)'; }, 2200);
       }
-      document.body.removeChild(textArea);
+      showToast('Compte-rendu client copié');
     }
 
-    // Non-blocking Toast Helper
+    // 10. Toast Notification Helper
     let toastTimeout = null;
     function showToast(message) {
-      const toast = document.getElementById('toastBanner');
+      const banner = document.getElementById('toastBanner');
       const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+
       msgEl.textContent = message;
-      toast.classList.remove('hidden');
+      banner.classList.remove('hidden');
+
       if (toastTimeout) clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
-        toast.classList.add('hidden');
+        banner.classList.add('hidden');
       }, 2800);
     }
   </script>
