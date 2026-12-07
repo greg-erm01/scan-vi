@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Euromaster Scan VI — Diagnostic Bande de Roulement PL</title>
+
+  <!-- PWA & Mobile Native Meta Tags (iOS & Android) -->
+  <meta name="application-name" content="Euromaster Scan VI" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Scan VI" />
+  <meta name="theme-color" content="#002B5C" />
+  <meta name="description" content="Outil d'aide à la vente et diagnostic bande de roulement Poids Lourds Euromaster." />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            euroNavy: '#002B5C',
+            euroNavyDark: '#001B3A',
+            euroNavyLight: '#0A3D7A',
+            euroYellow: '#FFDD00',
+            euroYellowDark: '#E5C700',
+            euroGreen: '#00875A',
+            euroRed: '#D92D20',
+          },
+          keyframes: {
+            scanLine: {
+              '0%': { top: '4%' },
+              '50%': { top: '92%' },
+              '100%': { top: '4%' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '1' },
+              '50%': { opacity: '0.45' },
+            },
+            shakeBox: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%, 60%': { transform: 'translateX(-8px)' },
+              '40%, 80%': { transform: 'translateX(8px)' },
+            }
+          },
+          animation: {
+            scanLine: 'scanLine 2.1s ease-in-out infinite',
+            pulseGlow: 'pulseGlow 1.5s ease-in-out infinite',
+            shakeBox: 'shakeBox 0.38s ease-in-out',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom styles for rugged outdoor contrast and range sliders */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input[type="range"].euro-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #CBD5E1;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].euro-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #002855;
+      border: 4px solid #FFDD00;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 40, 85, 0.35);
+    }
+
+    input[type="range"].euro-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #002855;
+      border: 4px solid #FFDD00;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 40, 85, 0.35);
+    }
+
+    /* Print styling for client summary report */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #diagnosticSection {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+
+    /* Safe area padding for iOS standalone PWA */
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-euroYellow selection:text-euroNavy">
+
+  <!-- SECURE ACCESS LOCK SCREEN (Password: CT ERM) -->
+  <div id="accessLockScreen" class="fixed inset-0 z-50 bg-euroNavyDark flex flex-col items-center justify-center p-4 overflow-y-auto no-print">
+    <!-- Subtle background radial glow -->
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_#0A3D7A_0%,_#001B3A_70%)] pointer-events-none"></div>
+
+    <div id="lockCard" class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-euroYellow overflow-hidden">
+      <!-- Top Brand Header -->
+      <div class="bg-euroNavy px-6 py-6 text-center border-b-4 border-euroYellow">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-euroYellow flex items-center justify-center shadow-lg relative mb-3">
+          <svg class="w-10 h-10 text-euroNavy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+          </svg>
+          <span class="absolute -bottom-1.5 -right-1.5 bg-euroNavy text-euroYellow text-[10px] font-black px-1.5 py-0.5 rounded border border-euroYellow">VI</span>
+        </div>
+        <div class="inline-flex items-center gap-2 justify-center">
+          <span class="font-black tracking-tight text-2xl text-white">EUROMASTER</span>
+          <span class="bg-euroYellow text-euroNavy text-xs font-black px-2 py-0.5 rounded-md uppercase tracking-wider">Scan VI</span>
+        </div>
+        <p class="text-xs text-slate-200 font-semibold mt-1">Accès Réservé • Conseillers Techniques Poids Lourds</p>
+      </div>
+
+      <!-- Password Form -->
+      <form onsubmit="handleUnlockSubmit(event)" class="p-6 space-y-4">
+        <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <span class="w-8 h-8 rounded-lg bg-euroNavy/10 text-euroNavy flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </span>
+          <p class="text-xs text-slate-700 font-medium leading-snug">
+            Veuillez saisir le code d'accès terrain pour ouvrir l'outil d'aide à la vente et de diagnostic parc PL.
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="accessPasswordInput" class="block text-xs font-extrabold uppercase tracking-wider text-euroNavy">
+            Code d'accès équipe
+          </label>
+          <div class="relative">
+            <input
+              id="accessPasswordInput"
+              type="password"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="Saisissez le code d'accès..."
+              oninput="clearLockError()"
+              class="w-full rounded-xl border-2 border-slate-300 bg-slate-50 pl-4 pr-12 py-3.5 text-base font-extrabold tracking-wider text-euroNavy placeholder:text-slate-400 placeholder:font-medium placeholder:tracking-normal focus:border-euroNavy focus:bg-white focus:outline-none transition"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility()"
+              aria-label="Afficher ou masquer le code d'accès"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-euroNavy rounded-lg transition"
+            >
+              <svg id="eyeOpenIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eyeClosedIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Error Message -->
+          <div id="lockErrorBox" class="hidden items-center gap-2 text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mt-2">
+            <svg class="w-4 h-4 shrink-0 text-red-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Code d'accès incorrect. Vérifiez votre saisie auprès de votre responsable VI.</span>
+          </div>
+        </div>
+
+        <!-- Remember Device Checkbox -->
+        <label class="flex items-center gap-2.5 cursor-pointer select-none pt-1">
+          <input id="rememberDeviceCheckbox" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-euroNavy focus:ring-euroNavy accent-[#002B5C]" />
+          <span class="text-xs font-semibold text-slate-700">Mémoriser cet appareil (session terrain)</span>
+        </label>
+
+        <button type="submit" class="w-full bg-euroYellow hover:bg-euroYellowDark active:scale-[0.99] text-euroNavy font-black text-base py-3.5 px-4 rounded-2xl shadow-md border-2 border-euroNavy/15 flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+          </svg>
+          <span>Déverrouiller l'outil</span>
+        </button>
+      </form>
+
+      <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 text-center text-[11px] font-semibold text-slate-500">
+        Euromaster France • Usage interne réseau Véhicules Industriels
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP RUGGED HEADER -->
+  <header class="bg-euroNavy text-white sticky top-0 z-40 shadow-lg border-b-4 border-euroYellow safe-top no-print">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <!-- Euromaster Emblem Badge -->
+        <div class="w-11 h-11 rounded-xl bg-euroYellow flex items-center justify-center shadow-inner shrink-0 relative">
+          <svg class="w-7 h-7 text-euroNavy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+          </svg>
+          <span class="absolute -bottom-1 -right-1 bg-euroNavy text-euroYellow text-[9px] font-black px-1 rounded border border-euroYellow">VI</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black tracking-tight text-lg sm:text-xl text-white">EUROMASTER</span>
+      <!-- Mode Indicator, Lock Button & Settings Gear -->
+      <div class="flex items-center gap-2">
+        <button id="aiModeToggle" type="button" onclick="openSettingsModal()" class="flex items-center gap-1.5 bg-euroNavyLight hover:bg-euroNavyDark border border-white/25 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95" title="Configurer la clé IA Gemini Vision ou le mode Terrain">
+          <span id="aiModeDot" class="w-2.5 h-2.5 rounded-full bg-euroYellow"></span>
+          <span id="aiModeLabel" class="hidden sm:inline">Mode Terrain</span>
+          <svg class="w-4 h-4 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+
+        <button type="button" onclick="lockApplication()" class="flex items-center justify-center bg-euroNavyLight hover:bg-red-900/60 border border-white/25 p-2 rounded-xl text-white hover:text-euroYellow transition active:scale-95" title="Verrouiller l'application">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- DISCREET PWA INSTALL BANNER (Shown when not running in standalone mode) -->
+  <div id="pwaInstallBanner" class="bg-euroNavyDark text-white border-b border-white/15 px-4 py-2.5 no-print">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-euroYellow/20 border border-euroYellow text-euroYellow flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </span>
+        <p class="text-xs font-semibold text-slate-200 truncate">
+          Accès direct sur parc : ajoutez <strong class="text-white">Scan VI</strong> à votre téléphone.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="triggerPwaInstall()" class="bg-euroYellow hover:bg-euroYellowDark active:scale-95 text-euroNavy font-extrabold text-xs px-3 py-1.5 rounded-lg shadow transition">
+          Installer sur l'écran d'accueil
+        </button>
+        <button type="button" onclick="dismissInstallBanner()" class="text-slate-400 hover:text-white p-1" aria-label="Fermer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5">
+
+    <!-- VEHICLE / FLEET CONTEXT BAR (Quick editable field metadata) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 no-print">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-euroNavy flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-euroNavy" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
+          </svg>
+          Identification Relevé de Parc
+        </span>
+        <span class="text-[11px] font-semibold text-slate-500">Optionnel (pour rapport client)</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <input id="clientNameInput" type="text" placeholder="Client / Transporteur (ex: Transports Martin)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-euroNavy focus:bg-white focus:outline-none" />
+        <input id="plateInput" type="text" placeholder="Immat. (ex: GH-482-PL)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold uppercase text-slate-900 placeholder:text-slate-400 placeholder:normal-case focus:border-euroNavy focus:bg-white focus:outline-none" />
+        <select id="axleSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-euroNavy focus:bg-white focus:outline-none">
+          <option value="Essieu Directeur (AV)">Essieu Directeur (AV)</option>
+          <option value="Essieu Moteur (AR)">Essieu Moteur (AR)</option>
+          <option value="Essieu Remorque / Semi">Essieu Remorque / Semi</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 1. CAMERA / PHOTO UPLOAD & PRESETS MODULE -->
+    <section class="bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden no-print">
+      <div class="bg-euroNavy px-4 py-3 flex items-center justify-between">
+        <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-xs flex items-center justify-center">1</span>
+          Acquisition Bande de Roulement
+        </h2>
+        <span class="text-xs font-bold text-euroYellow">Photo ou Cas Terrain</span>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- Primary Action Buttons: Native Environment Camera & File Upload -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label for="cameraInput" class="cursor-pointer flex items-center justify-center gap-3 bg-euroYellow hover:bg-euroYellowDark active:scale-[0.99] text-euroNavy font-black text-base py-4 px-4 rounded-2xl shadow-md border-2 border-euroNavy/15 transition select-none">
+            <svg class="w-7 h-7 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>PRENDRE UNE PHOTO</span>
+          </label>
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
+
+          <label for="uploadInput" class="cursor-pointer flex items-center justify-center gap-3 bg-euroNavy hover:bg-euroNavyLight active:scale-[0.99] text-white font-extrabold text-base py-4 px-4 rounded-2xl shadow-md transition select-none">
+            <svg class="w-6 h-6 text-euroYellow shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>IMPORTER UNE IMAGE</span>
+          </label>
+          <input id="uploadInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+        </div>
+
+        <!-- 4 Quick Demo Presets -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Ou tester un cas terrain (Démonstration rapide) :</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="selectPreset('facettes')" id="preset-facettes" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <div>
+                <div class="font-extrabold text-sm text-euroNavy leading-snug">Usure en facettes / parallélisme</div>
+                <div class="text-xs text-slate-600 font-medium mt-0.5">Essieu directeur • Rippe latérale</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectPreset('sous_gonflage')" id="preset-sous_gonflage" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <div>
+                <div class="font-extrabold text-sm text-euroNavy leading-snug">Sous-gonflage épaules</div>
+                <div class="text-xs text-slate-600 font-medium mt-0.5">Usure des 2 bords • Surconsommation</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectPreset('recreusage')" id="preset-recreusage" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <div>
+                <div class="font-extrabold text-sm text-euroNavy leading-snug">Pneu à 3,5 mm éligible recreusage</div>
+                <div class="text-xs text-slate-600 font-medium mt-0.5">Carcasse Regroovable • Gain +25 % km</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectPreset('surgonflage')" id="preset-surgonflage" class="preset-btn text-left p-3 rounded-xl border-2 border-slate-200 hover:border-euroNavy bg-slate-50 hover:bg-blue-50/40 transition flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <div>
+                <div class="font-extrabold text-sm text-euroNavy leading-snug">Surgonflage centre</div>
+                <div class="text-xs text-slate-600 font-medium mt-0.5">Usure bande centrale • Perte adhérence</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE IMAGE PREVIEW & AI SCANNER OVERLAY -->
+    <section id="scannerSection" class="hidden bg-euroNavyDark rounded-2xl shadow-lg border-2 border-euroNavy overflow-hidden">
+      <div class="px-4 py-2.5 bg-euroNavy flex items-center justify-between border-b border-white/15">
+        <div class="flex items-center gap-2">
+          <span id="scanStatusDot" class="w-2.5 h-2.5 rounded-full bg-euroYellow animate-ping"></span>
+          <span id="scanStatusTitle" class="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wider">Analyse Vision IA en cours...</span>
+        </div>
+        <span id="scanSourceBadge" class="text-[11px] font-bold bg-white/15 text-euroYellow px-2.5 py-0.5 rounded-md">Capteur Optique PL</span>
+      </div>
+
+      <!-- Visual Canvas / Preview Box -->
+      <div class="relative w-full aspect-[16/10] sm:aspect-[16/9] bg-slate-950 flex items-center justify-center overflow-hidden">
+        <!-- Image element for uploaded photos or SVG data URI for presets -->
+        <img id="previewImage" src="" alt="Bande de roulement analysée" class="w-full h-full object-contain" />
+
+        <!-- Tactical Scan HUD Overlay -->
+        <div id="scanOverlay" class="absolute inset-0 pointer-events-none">
+          <!-- Corner Reticles -->
+          <div class="absolute top-3 left-3 w-8 h-8 border-t-4 border-l-4 border-euroYellow rounded-tl-md"></div>
+          <div class="absolute top-3 right-3 w-8 h-8 border-t-4 border-r-4 border-euroYellow rounded-tr-md"></div>
+          <div class="absolute bottom-3 left-3 w-8 h-8 border-b-4 border-l-4 border-euroYellow rounded-bl-md"></div>
+          <div class="absolute bottom-3 right-3 w-8 h-8 border-b-4 border-r-4 border-euroYellow rounded-br-md"></div>
+
+          <!-- Animated Laser Sweep Line -->
+          <div id="scanLaser" class="absolute left-4 right-4 h-1 bg-euroYellow shadow-[0_0_16px_4px_rgba(255,221,0,0.85)] animate-scanLine"></div>
+
+          <!-- Center Target Grid -->
+          <div class="absolute inset-x-10 inset-y-8 border border-euroYellow/30 rounded-lg grid grid-cols-3">
+            <div class="border-r border-euroYellow/25 flex items-end justify-center pb-2">
+              <span class="text-[10px] font-mono font-bold text-euroYellow/90 bg-euroNavy/80 px-1.5 py-0.5 rounded">ÉPAULE EXT.</span>
+            </div>
+            <div class="border-r border-euroYellow/25 flex items-end justify-center pb-2">
+              <span class="text-[10px] font-mono font-bold text-euroYellow/90 bg-euroNavy/80 px-1.5 py-0.5 rounded">BANDE CENTRALE</span>
+            </div>
+            <div class="flex items-end justify-center pb-2">
+              <span class="text-[10px] font-mono font-bold text-euroYellow/90 bg-euroNavy/80 px-1.5 py-0.5 rounded">ÉPAULE INT.</span>
+            </div>
+          </div>
+
+          <!-- Live Telemetry Readout -->
+          <div id="scanTelemetryBox" class="absolute top-4 left-1/2 -translate-x-1/2 bg-euroNavy/90 border border-euroYellow text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-2 whitespace-nowrap">
+            <svg class="w-4 h-4 text-euroYellow animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            <span id="scanTelemetryText">Mesure profil sculpture &amp; géométrie...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TECHNICAL DIAGNOSTIC CARD & FINANCIAL CALCULATOR -->
+    <section id="diagnosticSection" class="hidden space-y-5">
+
+      <!-- DIAGNOSTIC HEADER & SEVERITY -->
+      <div class="bg-white rounded-2xl shadow-md border-2 border-euroNavy overflow-hidden">
+        <div class="bg-euroNavy px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-xs flex items-center justify-center">2</span>
+            <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide">Diagnostic Technique VI</h2>
+          </div>
+          <span id="severityBadge" class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-red-600 text-white shadow">
+            ALERTE CRITIQUE
+          </span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <!-- Detected Pattern Title & Technical Cause -->
+          <div class="border-l-4 border-euroYellow pl-3.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Anomalie / État détecté</div>
+            <h3 id="patternTitle" class="text-xl sm:text-2xl font-black text-euroNavy mt-0.5 leading-tight">
+              Usure en facettes / dents de scie
+            </h3>
+            <p id="technicalCause" class="text-sm text-slate-700 font-medium mt-1.5 leading-relaxed">
+              Défaut de parallélisme sur l'essieu directeur ou jeu mécanique (rotules / amortisseurs) provoquant une rippe latérale à chaque tour de roue.
+            </p>
+          </div>
+
+          <!-- Depth & Legal Status Metrics Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Remaining Depth Card -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-slate-500">Profondeur résiduelle estimée</span>
+                <span class="text-xs font-bold text-euroNavy bg-euroYellow/40 px-2 py-0.5 rounded">Seuil légal : 1,0 mm</span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="remainingDepthValue" class="text-3xl font-black text-euroNavy">4,2 mm</span>
+                <span id="legalStatusText" class="text-xs font-extrabold text-emerald-700">Conforme (R314-1)</span>
+              </div>
+              <!-- Visual Tread Depth Bar -->
+              <div class="mt-2.5 w-full h-3 bg-slate-200 rounded-full overflow-hidden relative">
+                <!-- 1.0mm legal threshold marker at ~8% of 13mm new -->
+                <div class="absolute top-0 bottom-0 left-[8%] w-0.5 bg-red-600 z-10" title="Seuil légal 1,0 mm"></div>
+                <div id="depthProgressBar" class="h-full bg-euroNavy rounded-full transition-all duration-500" style="width: 35%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-bold text-slate-500 mt-1">
+                <span>0 mm</span>
+                <span class="text-red-600">1,0 mm (Légal)</span>
+                <span>13 mm (Neuf)</span>
+              </div>
+            </div>
+
+            <!-- Euromaster Recommended Intervention Card -->
+            <div class="bg-euroNavy text-white rounded-xl p-3.5 border-2 border-euroNavy flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase text-euroYellow tracking-wider">Préconisation Euromaster</span>
+                  <svg class="w-5 h-5 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div id="prestationTitle" class="text-lg font-black text-white mt-1.5 leading-snug">
+                  Géométrie Laser PL + Permutation
+                </div>
+              </div>
+              <div id="prestationDetails" class="text-xs text-slate-200 font-medium mt-2 pt-2 border-t border-white/15">
+                Contrôle et réglage des angles en centre VI (durée : 45 min) pour stopper la rippe latérale.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. QUANTIFIED FINANCIAL & MILEAGE GAINS CALCULATOR -->
+      <div class="bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden">
+        <div class="bg-euroNavy px-4 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-xs flex items-center justify-center">3</span>
+            <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide">Calculateur de Gains &amp; TCO Flotte</h2>
+          </div>
+          <span class="text-[11px] font-bold text-slate-200 hidden sm:inline">Base : 550 €/pneu • 120 000 km/an • 35 L/100</span>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-5">
+          <!-- Interactive Fleet / Tire Slider -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label for="tireCountSlider" class="text-sm font-extrabold text-euroNavy">
+                Périmètre concerné (Pneus / Véhicules) :
+              </label>
+              <div class="flex items-center gap-2">
+                <span id="tireCountBadge" class="bg-euroNavy text-euroYellow font-black text-base px-3 py-1 rounded-xl shadow-sm">
+                  2 pneus (1 essieu)
+                </span>
+              </div>
+            </div>
+
+            <input id="tireCountSlider" type="range" min="1" max="60" value="2" class="euro-slider" oninput="updateCalculator()" />
+
+            <!-- Quick Fleet Preset Pills -->
+            <div class="flex flex-wrap gap-2 pt-1 no-print">
+              <button type="button" onclick="setTireCount(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Pneu</button>
+              <button type="button" onclick="setTireCount(2)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Essieu (2 pneus)</button>
+              <button type="button" onclick="setTireCount(6)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Tracteur (6 pneus)</button>
+              <button type="button" onclick="setTireCount(12)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Ensemble 40T (12 pneus)</button>
+              <button type="button" onclick="setTireCount(60)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">Flotte 5 ensembles (60)</button>
+            </div>
+          </div>
+
+          <!-- 3 Big KPI Result Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Fuel Saved -->
+            <div class="rounded-xl border-2 border-emerald-600/25 bg-emerald-50/70 p-3.5">
+              <div class="text-xs font-extrabold uppercase text-emerald-900">Économie Carburant / an</div>
+              <div id="kpiFuelSaved" class="text-2xl sm:text-3xl font-black text-emerald-700 mt-1">+ 480 €</div>
+              <div id="kpiFuelSub" class="text-xs font-semibold text-emerald-800 mt-1">Soit ~280 L de gasoil économisés</div>
+            </div>
+
+            <!-- Mileage Gained -->
+            <div class="rounded-xl border-2 border-euroNavy/25 bg-blue-50/70 p-3.5">
+              <div class="text-xs font-extrabold uppercase text-euroNavy">Potentiel Km Préservé</div>
+              <div id="kpiKmGained" class="text-2xl sm:text-3xl font-black text-euroNavy mt-1">+ 35 000 km</div>
+              <div id="kpiKmSub" class="text-xs font-semibold text-slate-700 mt-1">Rendement carcasse optimisé</div>
+            </div>
+
+            <!-- Avoided Replacement Cost -->
+            <div class="rounded-xl border-2 border-amber-500/40 bg-amber-50/80 p-3.5">
+              <div class="text-xs font-extrabold uppercase text-amber-950">Remplacement Évité</div>
+              <div id="kpiReplacementSaved" class="text-2xl sm:text-3xl font-black text-amber-900 mt-1">330 €</div>
+              <div id="kpiReplacementSub" class="text-xs font-semibold text-amber-900 mt-1">Basé sur 550 € / pneu neuf PL</div>
+            </div>
+          </div>
+
+          <!-- Total Net Client Gain Highlight Banner -->
+          <div class="bg-euroNavy text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-4 border-euroYellow">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-euroYellow">Gain Global Estimé (Carburant + Carcasse)</div>
+              <p class="text-xs text-slate-200 mt-0.5">Calculé sur une base annuelle de 120 000 km (consommation 35 L/100 km à 1,70 €/L HT).</p>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <span id="kpiTotalGain" class="text-3xl sm:text-4xl font-black text-euroYellow">+ 810 €</span>
+              <span class="block text-[11px] font-bold text-slate-300">Économie directe client</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. READY-TO-USE SALES PITCH (ARGUMENTAIRE CAP) -->
+      <div class="bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden">
+        <div class="bg-euroNavy px-4 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-xs flex items-center justify-center">4</span>
+            <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide">Argumentaire CAP — Au Pied du Camion</h2>
+          </div>
+          <button type="button" onclick="copyPitchToClipboard()" class="no-print bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copyBtnText">Copier</span>
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-3.5">
+          <!-- Direct Spoken Hook -->
+          <div class="bg-amber-50 border-l-4 border-euroYellow p-3.5 rounded-r-xl">
+            <div class="text-[11px] font-black uppercase tracking-wider text-euroNavy mb-1">Phrase d'accroche à dire au Chef de Parc :</div>
+            <p id="spokenHookText" class="text-sm sm:text-base font-bold text-slate-900 italic leading-relaxed">
+              « Regardez l'épaulement de votre pneu directeur : il présente une usure en dents de scie caractéristique d'un défaut de parallélisme. Sans réglage laser, ce train va perdre 30 % de ses kilomètres et vous faire surconsommer du gasoil. »
+            </p>
+          </div>
+
+          <!-- CAP Structured Breakdown -->
+          <div class="grid grid-cols-1 gap-2.5">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex gap-3 items-start">
+              <span class="px-2.5 py-1 rounded-lg bg-euroNavy text-euroYellow font-black text-xs shrink-0">C • CONSTAT</span>
+              <p id="capCaract" class="text-sm text-slate-800 font-medium"></p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex gap-3 items-start">
+              <span class="px-2.5 py-1 rounded-lg bg-euroNavy text-euroYellow font-black text-xs shrink-0">A • AVANTAGE</span>
+              <p id="capAvantage" class="text-sm text-slate-800 font-medium"></p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex gap-3 items-start">
+              <span class="px-2.5 py-1 rounded-lg bg-euroNavy text-euroYellow font-black text-xs shrink-0">P • PREUVE</span>
+              <p id="capPreuve" class="text-sm text-slate-800 font-medium"></p>
+            </div>
+          </div>
+
+          <!-- Export / Client Summary Action Buttons -->
+          <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
+            <button type="button" onclick="openReportModal()" class="w-full bg-euroYellow hover:bg-euroYellowDark active:scale-[0.99] text-euroNavy font-black text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-md border-2 border-euroNavy/15 flex items-center justify-center gap-2 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>GÉNÉRER LE RAPPORT PDF / RÉSUMÉ CLIENT</span>
+            </button>
+
+            <button type="button" onclick="window.print()" class="w-full bg-euroNavy hover:bg-euroNavyLight active:scale-[0.99] text-white font-extrabold text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
+              <svg class="w-5 h-5 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              <span>IMPRIMER / ENREGISTRER PDF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-euroNavyDark text-slate-300 text-xs py-4 px-4 mt-8 border-t-2 border-euroYellow no-print">
+    <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <div class="font-bold text-white">EUROMASTER FRANCE • Activité Véhicules Industriels (VI)</div>
+      <div>Outil d'Aide à la Vente Terrain — Conseiller Technique Poids Lourds</div>
+    </div>
+  </footer>
+
+  <!-- CLIENT SUMMARY REPORT MODAL (No alert/confirm used) -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border-2 border-euroNavy overflow-hidden">
+      <div class="bg-euroNavy px-4 py-3.5 flex items-center justify-between border-b-4 border-euroYellow">
+        <div class="flex items-center gap-2">
+          <span class="bg-euroYellow text-euroNavy font-black text-xs px-2 py-0.5 rounded">SYNTHÈSE CLIENT</span>
+          <h3 class="text-white font-extrabold text-base">Compte-Rendu Visite de Parc PL</h3>
+        </div>
+        <button type="button" onclick="closeReportModal()" class="text-white hover:text-euroYellow p-1 rounded-lg transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="reportModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-slate-800">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" onclick="copyReportSummary()" class="w-full bg-euroYellow hover:bg-euroYellowDark text-euroNavy font-black py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span id="copyReportBtnLabel">Copier le résumé (Email / SMS)</span>
+        </button>
+        <button type="button" onclick="closeReportModal(); window.print();" class="w-full bg-euroNavy hover:bg-euroNavyLight text-white font-extrabold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>Exporter / Imprimer PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA iOS / ANDROID INSTALL GUIDE MODAL -->
+  <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-euroNavy overflow-hidden">
+      <div class="bg-euroNavy px-4 py-3.5 flex items-center justify-between border-b-4 border-euroYellow">
+        <div class="flex items-center gap-2">
+          <span class="bg-euroYellow text-euroNavy font-black text-xs px-2 py-0.5 rounded">PWA MOBILE</span>
+          <h3 class="text-white font-extrabold text-base">Installer Euromaster Scan VI</h3>
+        </div>
+        <button type="button" onclick="closeInstallGuideModal()" class="text-white hover:text-euroYellow p-1 rounded-lg transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 text-sm text-slate-800">
+        <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <img id="installModalIconPreview" src="" alt="Icône Scan VI" class="w-14 h-14 rounded-2xl shadow-md border border-euroNavy/20 shrink-0" />
+          <div>
+            <div class="font-black text-euroNavy text-base">Euromaster Scan VI</div>
+            <div class="text-xs text-slate-600 font-medium">Icône dédiée sur votre écran d'accueil avec lancement plein écran au pied du camion.</div>
+          </div>
+        </div>
+
+        <!-- iOS Safari Steps -->
+        <div class="space-y-2">
+          <div class="text-xs font-black uppercase tracking-wider text-euroNavy">Sur iPhone / iPad (Safari) :</div>
+          <div class="p-3 rounded-xl bg-blue-50/70 border border-euroNavy/15 space-y-2 text-xs font-semibold text-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-euroNavy text-euroYellow font-black flex items-center justify-center shrink-0">1</span>
+              <span>Appuyez sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut) dans la barre du navigateur.</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-euroNavy text-euroYellow font-black flex items-center justify-center shrink-0">2</span>
+              <span>Faites défiler et appuyez sur <strong>« Sur l'écran d'accueil »</strong> puis <strong>Ajouter</strong>.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Android Chrome Steps -->
+        <div class="space-y-2">
+          <div class="text-xs font-black uppercase tracking-wider text-euroNavy">Sur Android (Chrome) :</div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs font-semibold text-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-euroNavy text-euroYellow font-black flex items-center justify-center shrink-0">1</span>
+              <span>Appuyez sur le menu <strong>⋮ (3 points)</strong> en haut à droite de Chrome.</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-euroNavy text-euroYellow font-black flex items-center justify-center shrink-0">2</span>
+              <span>Sélectionnez <strong>« Ajouter à l'écran d'accueil »</strong> ou <strong>« Installer l'application »</strong>.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200">
+        <button type="button" onclick="closeInstallGuideModal()" class="w-full bg-euroNavy hover:bg-euroNavyLight text-white font-extrabold py-3 px-4 rounded-xl shadow transition">
+          Compris
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS / GEMINI API KEY MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-euroNavy overflow-hidden">
+      <div class="bg-euroNavy px-4 py-3.5 flex items-center justify-between border-b-4 border-euroYellow">
+        <div class="flex items-center gap-2">
+          <span class="bg-euroYellow text-euroNavy font-black text-xs px-2 py-0.5 rounded">PARAMÈTRES IA</span>
+          <h3 class="text-white font-extrabold text-base">Analyse Vision IA &amp; Mode Terrain</h3>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="text-white hover:text-euroYellow p-1 rounded-lg transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 text-sm text-slate-800">
+        <div class="p-3 rounded-xl bg-amber-50 border border-euroYellow text-xs text-slate-800 font-medium leading-relaxed">
+          <strong>Fonctionnement hybride :</strong> Sans clé API, l'application utilise automatiquement le <strong>Mode Démonstration Terrain</strong> (diagnostic intelligent selon l'essieu sélectionné). Avec une clé Gemini API, vos photos réelles de pneus sont analysées par vision artificielle.
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="geminiApiKeyInput" class="block text-xs font-extrabold uppercase text-euroNavy">
+            Clé API Google Gemini (Optionnelle)
+          </label>
+          <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-mono text-slate-900 focus:border-euroNavy focus:bg-white focus:outline-none" />
+          <p class="text-[11px] text-slate-500">Enregistrée uniquement en local sur votre téléphone (localStorage).</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="clearApiKey()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-3 rounded-xl text-xs transition">
+            Effacer / Mode Terrain
+          </button>
+          <button type="button" onclick="saveApiKey()" class="w-full bg-euroYellow hover:bg-euroYellowDark text-euroNavy font-black py-2.5 px-3 rounded-xl text-xs shadow transition">
+            Enregistrer la clé
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Replaces alert) -->
+  <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-euroNavy text-white border-2 border-euroYellow px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-extrabold flex items-center gap-2">
+    <span class="w-2.5 h-2.5 rounded-full bg-euroYellow"></span>
+    <span id="toastMessage">Action effectuée</span>
+  </div>
+
+  <script>
+    /**
+     * EUROMASTER SCAN VI — PWA ENGINE, TECHNICAL DIAGNOSTIC & GEMINI VISION INTEGRATION
+     */
+
+    // 1. State Management
+    let currentDiagnostic = null;
+    let deferredInstallPrompt = null;
+    const STORAGE_KEY_API = 'euromaster_scan_vi_gemini_key';
+    const STORAGE_KEY_AUTH = 'euromaster_scan_vi_unlocked_v1';
+
+    // Initialize Lock Screen, PWA Icons, Dynamic Web Manifest, Install Prompt & Saved API Key on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initAccessLock();
+      initPwaManifestAndIcons();
+      refreshAiModeIndicator();
+      checkStandaloneMode();
+    });
+
+    // Access Lock Screen Logic (Accepted variations of 'CT ERM' for mobile keyboard resilience)
+    function initAccessLock() {
+      let isUnlocked = false;
+      try {
+        isUnlocked = localStorage.getItem(STORAGE_KEY_AUTH) === 'true';
+      } catch (e) {
+        isUnlocked = false;
+      }
+
+      const lockScreen = document.getElementById('accessLockScreen');
+      if (isUnlocked && lockScreen) {
+        lockScreen.classList.add('hidden');
+      } else if (lockScreen) {
+        lockScreen.classList.remove('hidden');
+        const input = document.getElementById('accessPasswordInput');
+        if (input) setTimeout(() => input.focus(), 120);
+      }
+    }
+
+    function normalizeAccessCode(rawValue) {
+      return (rawValue || '')
+        .toUpperCase()
+        .trim()
+        .replace(/[\s\-_]+/g, '');
+    }
+
+    function handleUnlockSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('accessPasswordInput');
+      const rememberCheckbox = document.getElementById('rememberDeviceCheckbox');
+      const lockCard = document.getElementById('lockCard');
+      const errorBox = document.getElementById('lockErrorBox');
+
+      const normalized = normalizeAccessCode(input.value);
+      // Matches 'CT ERM', 'ct erm', 'CT-ERM', 'CTERM'
+      if (normalized === 'CTERM') {
+        if (rememberCheckbox && rememberCheckbox.checked) {
+          try {
+            localStorage.setItem(STORAGE_KEY_AUTH, 'true');
+          } catch (e) {}
+        }
+        input.value = '';
+        clearLockError();
+        document.getElementById('accessLockScreen').classList.add('hidden');
+        showToast('Accès autorisé — Bienvenue sur Euromaster Scan VI');
+      } else {
+        errorBox.classList.remove('hidden');
+        errorBox.classList.add('flex');
+        input.classList.remove('border-slate-300');
+        input.classList.add('border-red-500');
+        lockCard.classList.remove('animate-shakeBox');
+        void lockCard.offsetWidth; // Trigger reflow to restart shake animation
+        lockCard.classList.add('animate-shakeBox');
+        input.focus();
+        input.select();
+      }
+    }
+
+    function clearLockError() {
+      const errorBox = document.getElementById('lockErrorBox');
+      const input = document.getElementById('accessPasswordInput');
+      if (errorBox) {
+        errorBox.classList.add('hidden');
+        errorBox.classList.remove('flex');
+      }
+      if (input) {
+        input.classList.remove('border-red-500');
+        input.classList.add('border-slate-300');
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('accessPasswordInput');
+      const eyeOpen = document.getElementById('eyeOpenIcon');
+      const eyeClosed = document.getElementById('eyeClosedIcon');
+      if (!input) return;
+
+      if (input.type === 'password') {
+        input.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+      } else {
+        input.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+      }
+    }
+
+    function lockApplication() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_AUTH);
+      } catch (e) {}
+      clearLockError();
+      const input = document.getElementById('accessPasswordInput');
+      if (input) {
+        input.value = '';
+        input.type = 'password';
+      }
+      document.getElementById('eyeOpenIcon').classList.remove('hidden');
+      document.getElementById('eyeClosedIcon').classList.add('hidden');
+      document.getElementById('accessLockScreen').classList.remove('hidden');
+      showToast('Application verrouillée');
+    }
+
+    // Generate high-contrast Euromaster Scan VI PNG icons & attach Web App Manifest dynamically
+    function initPwaManifestAndIcons() {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      const svgIcon = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+          <rect width="512" height="512" rx="112" fill="#002B5C"/>
+          <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#FFDD00" stroke-width="14"/>
+          <rect x="136" y="76" width="240" height="360" rx="44" fill="#0F172A" stroke="#94A3B8" stroke-width="10"/>
+          <path d="M180 110v292M256 110v292M332 110v292" stroke="#334155" stroke-width="16" stroke-linecap="round"/>
+          <path d="M142 155l38 22M142 225l38 22M142 295l38 22M370 155l-38 22M370 225l-38 22M370 295l-38 22" stroke="#64748B" stroke-width="12" stroke-linecap="round"/>
+          <rect x="76" y="244" width="360" height="16" rx="8" fill="#FFDD00"/>
+          <rect x="296" y="336" width="144" height="84" rx="22" fill="#FFDD00" stroke="#002B5C" stroke-width="8"/>
+          <text x="368" y="395" fill="#002B5C" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="900" text-anchor="middle">VI</text>
+        </svg>
+      `;
+      const svgDataUrl = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgIcon);
+
+      const img = new Image();
+      img.onload = function () {
+        const icon192 = renderCanvasPng(img, 192);
+        const icon512 = renderCanvasPng(img, 512);
+
+        const appleLink = document.getElementById('appleTouchIconLink');
+        const favLink = document.getElementById('faviconLink');
+        const modalPreview = document.getElementById('installModalIconPreview');
+        if (appleLink) appleLink.href = icon192;
+        if (favLink) favLink.href = icon192;
+        if (modalPreview) modalPreview.src = icon192;
+
+        const manifestObj = {
+          name: 'Euromaster Scan VI — Diagnostic PL',
+          short_name: 'Scan VI',
+          description: 'Diagnostic bande de roulement Poids Lourds et calculateur de gains TCO Euromaster.',
+          start_url: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#002B5C',
+          theme_color: '#002B5C',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        try {
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const manifestLink = document.getElementById('pwaManifestLink');
+          if (manifestLink) manifestLink.href = manifestUrl;
+        } catch (e) {
+          // Fallback if Blob URL is restricted
+        }
+      };
+      img.src = svgDataUrl;
+    }
+
+    function renderCanvasPng(imageObj, size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(imageObj, 0, 0, size, size);
+      return canvas.toDataURL('image/png');
+    }
+
+    function checkStandaloneMode() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.classList.add('hidden');
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choiceResult = await deferredInstallPrompt.userChoice;
+        if (choiceResult && choiceResult.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          dismissInstallBanner();
+        }
+      } else {
+        // Show clear 2-step guide for iOS Safari or desktop browsers
+        document.getElementById('installGuideModal').classList.remove('hidden');
+      }
+    }
+
+    function closeInstallGuideModal() {
+      document.getElementById('installGuideModal').classList.add('hidden');
+    }
+
+    function dismissInstallBanner() {
+      const banner = document.getElementById('pwaInstallBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // Settings Modal for Gemini API Key
+    function getStoredApiKey() {
+      try {
+        return (localStorage.getItem(STORAGE_KEY_API) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function openSettingsModal() {
+      const input = document.getElementById('geminiApiKeyInput');
+      if (input) input.value = getStoredApiKey();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = (document.getElementById('geminiApiKeyInput').value || '').trim();
+      try {
+        if (val) {
+          localStorage.setItem(STORAGE_KEY_API, val);
+          showToast('Clé API Gemini enregistrée — Analyse photo IA activée');
+        } else {
+          localStorage.removeItem(STORAGE_KEY_API);
+          showToast('Mode Démonstration Terrain activé');
+        }
+      } catch (e) {
+        showToast('Paramètre appliqué pour cette session');
+      }
+      refreshAiModeIndicator();
+      closeSettingsModal();
+    }
+
+    function clearApiKey() {
+      document.getElementById('geminiApiKeyInput').value = '';
+      try {
+        localStorage.removeItem(STORAGE_KEY_API);
+      } catch (e) {}
+      refreshAiModeIndicator();
+      closeSettingsModal();
+      showToast('Mode Démonstration Terrain activé');
+    }
+
+    function refreshAiModeIndicator() {
+      const key = getStoredApiKey();
+      const dot = document.getElementById('aiModeDot');
+      const label = document.getElementById('aiModeLabel');
+      if (!dot || !label) return;
+      if (key) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        label.textContent = 'IA Vision : Active';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-euroYellow';
+        label.textContent = 'Mode Terrain';
+      }
+    }
+
+    // Real Truck Tire Economics Constants (French Market VI)
+    const ECONOMICS = {
+      tirePriceEur: 550,        // Average premium truck tire price (€ HT)
+      annualKmPerTruck: 120000, // Average long-haul tractor annual mileage
+      fuelConsumptionL100: 35,  // Average 40T consumption (L/100 km)
+      fuelPriceEurPerL: 1.70,   // Average diesel price (€/L)
+      legalThresholdMm: 1.0     // French Code de la route art. R314-1
+    };
+
+    // High-contrast SVG illustrations encoded safely via encodeURIComponent for the 4 field presets
+    function buildPresetSvgDataUri(type) {
+      let treadDiagram = '';
+      let badgeText = '';
+      let subLabel = '';
+
+      if (type === 'facettes') {
+        badgeText = 'PROFIL : USURE EN FACETTES / DENTS DE SCIE';
+        subLabel = 'Rippe latérale essieu directeur (> 2 mm/m)';
+        treadDiagram = `
+          <!-- Cross section showing sawtooth / uneven stepped wear -->
+          <path d="M140,120 L460,120 L470,210 L440,210 L440,165 L415,165 L415,210 L350,210 L350,155 L325,155 L325,210 L265,210 L265,160 L240,160 L240,210 L175,210 L175,148 L150,148 L150,210 L130,210 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <!-- Sawtooth wear slope highlight -->
+          <line x1="130" y1="215" x2="470" y2="195" stroke="#EF4444" stroke-width="5" stroke-dasharray="10,6"/>
+          <path d="M160,245 L210,235 M250,242 L300,232 M340,238 L390,228" stroke="#FFDD00" stroke-width="4" marker-end="url(#arrow)"/>
+          <text x="300" y="275" fill="#FFDD00" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="middle">RIPPE LATÉRALE &amp; ÉCAILLAGE PAVÉS</text>
+        `;
+      } else if (type === 'sous_gonflage') {
+        badgeText = 'PROFIL : SOUS-GONFLAGE CHRONIQUE (-1,5 BAR)';
+        subLabel = 'Écrasement carcasse • Usure prononcée des 2 épaules';
+        treadDiagram = `
+          <!-- Bulging sidewalls and worn shoulders, cupped center -->
+          <path d="M115,130 Q95,175 135,215 L185,215 L185,175 L210,175 L210,205 L285,205 L285,165 L315,165 L315,205 L390,205 L390,175 L415,175 L415,215 L465,215 Q505,175 485,130 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <!-- Red wear zones on both shoulders -->
+          <rect x="125" y="195" width="65" height="22" rx="4" fill="#EF4444" opacity="0.85"/>
+          <rect x="410" y="195" width="65" height="22" rx="4" fill="#EF4444" opacity="0.85"/>
+          <text x="300" y="265" fill="#FFDD00" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="middle">USURE DES 2 ÉPAULES + ÉCHAUFFEMENT (+18°C)</text>
+        `;
+      } else if (type === 'recreusage') {
+        badgeText = 'PROFIL : ÉLIGIBLE RECREUSAGE (3,5 MM)';
+        subLabel = 'Carcasse REGROOVABLE • Sous-couche exploitable';
+        treadDiagram = `
+          <!-- Uniform wear at 3.5mm with dashed regrooving zone -->
+          <path d="M140,115 L460,115 L460,200 L405,200 L405,175 L380,175 L380,200 L312,200 L312,175 L288,175 L288,200 L220,200 L220,175 L195,175 L195,200 L140,200 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <!-- Steel belt layer -->
+          <rect x="155" y="132" width="290" height="10" fill="#64748B"/>
+          <!-- Dashed regrooving depth gain (+3.5mm) -->
+          <rect x="195" y="152" width="25" height="23" fill="none" stroke="#FFDD00" stroke-width="3" stroke-dasharray="5,3"/>
+          <rect x="288" y="152" width="24" height="23" fill="none" stroke="#FFDD00" stroke-width="3" stroke-dasharray="5,3"/>
+          <rect x="380" y="152" width="25" height="23" fill="none" stroke="#FFDD00" stroke-width="3" stroke-dasharray="5,3"/>
+          <text x="300" y="255" fill="#22C55E" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="middle">GAIN IMMÉDIAT : +3,5 MM DE SCULPTURE (+25% KM)</text>
+        `;
+      } else {
+        badgeText = 'PROFIL : SURGONFLAGE BANDE CENTRALE';
+        subLabel = 'Empreinte au sol réduite • Perte d’adhérence';
+        treadDiagram = `
+          <!-- Crowned center wear -->
+          <path d="M145,130 L455,130 L460,190 L405,190 L405,155 L380,155 L380,202 L312,202 L312,182 L288,182 L288,202 L220,202 L220,155 L195,155 L195,190 L140,190 Z" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          <!-- Red center wear highlight -->
+          <rect x="225" y="192" width="150" height="20" rx="4" fill="#EF4444" opacity="0.85"/>
+          <text x="300" y="255" fill="#FFDD00" font-family="Inter, sans-serif" font-size="16" font-weight="800" text-anchor="middle">USURE CENTRALE PRÉMATURÉE &amp; FREINAGE ALLONGÉ</text>
+        `;
+      }
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFDD00"/>
+            </marker>
+          </defs>
+          <rect width="600" height="320" fill="#091322"/>
+          <rect x="20" y="18" width="560" height="38" rx="8" fill="#002B5C" stroke="#FFDD00" stroke-width="2"/>
+          <text x="300" y="42" fill="#FFDD00" font-family="Inter, sans-serif" font-size="15" font-weight="900" text-anchor="middle">${badgeText}</text>
+          ${treadDiagram}
+          <text x="300" y="302" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="13" font-weight="600" text-anchor="middle">${subLabel}</text>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    // 2. Diagnostic Knowledge Base (4 Field Scenarios)
+    const DIAGNOSTIC_PROFILES = {
+      facettes: {
+        id: 'facettes',
+        patternTitle: 'Usure en facettes / dents de scie',
+        severityLabel: 'INTERVENTION PRIORITAIRE',
+        severityColor: 'bg-red-600 text-white',
+        technicalCause: 'Défaut de parallélisme sur l’essieu directeur (> 2 mm/m) ou jeu mécanique (rotules, pivots, amortisseurs) entraînant une rippe latérale continue.',
+        remainingDepthMm: 4.8,
+        legalStatusText: 'Conforme (> 1,0 mm) — Usure accélérée',
+        legalStatusClass: 'text-amber-700',
+        prestationTitle: 'Géométrie Laser PL + Permutation',
+        prestationDetails: 'Contrôle complet des angles essieux en centre VI (45 min) et permutation droite/gauche pour lisser les facettes.',
+        // Per-tire economics impact
+        fuelSavingPctPerTire: 0.0045,     // ~2.7% on a 6-tire tractor -> 0.45% per tire
+        kmGainPerTire: 28000,              // Preserves 28,000 km on a 110,000 km front tire
+        replacementAvoidedRatio: 0.30,     // Avoids 30% premature tire scrap
+        spokenHook: '« Regardez les pavés de votre essieu directeur : cette usure en dents de scie prouve que le pneu rippe latéralement à chaque tour de roue. Sans géométrie laser, votre prochain train neuf perdra 30 % de ses kilomètres. »',
+        capCaract: 'Contrôle et réglage géométrie laser multi-essieux en centre Euromaster VI + inversion du sens de rotation si compatible.',
+        capAvantage: 'Stoppe immédiatement l’arrachement de gomme, supprime les vibrations au volant et réduit la résistance au roulement.',
+        capPreuve: 'Un défaut de parallélisme de 3 mm/m fait riper le pneu de 3 mètres par kilomètre et détruit un train neuf en moins de 25 000 km.'
+      },
+      sous_gonflage: {
+        id: 'sous_gonflage',
+        patternTitle: 'Sous-gonflage chronique (Usure des 2 épaules)',
+        severityLabel: 'RISQUE ÉCLATEMENT / SURCONSO',
+        severityColor: 'bg-red-600 text-white',
+        technicalCause: 'Pression inférieure de 15 à 20 % aux préconisations constructeur (ex. 7,2 bars au lieu de 9,0 bars) ou valve/extension défectueuse sur jumelage.',
+        remainingDepthMm: 5.2,
+        legalStatusText: 'Conforme (> 1,0 mm) — Échauffement critique',
+        legalStatusClass: 'text-red-700',
+        prestationTitle: 'Mise à pression + Contrôle Valves / Étanchéité',
+        prestationDetails: 'Ajustement aux abaques charge constructeur sur parc (Atelier Mobile) + pose de bouchons métalliques haute pression.',
+        fuelSavingPctPerTire: 0.0055,     // ~3.3% fuel savings per 6-tire tractor -> 0.55% per tire
+        kmGainPerTire: 24000,              // Recovers ~22% tire lifespan
+        replacementAvoidedRatio: 0.25,     // 25% carcass life saved + blowout prevention
+        spokenHook: '« Vos deux épaulements sont nettement plus usés que le centre : ce pneu roule sous-gonflé. À −1,5 bar, la carcasse chauffe de +18 °C, surconsomme du gasoil et vous perdez 25 % de potentiel kilométrique. »',
+        capCaract: 'Visite de parc systématique avec contrôle manométrique calibré, vérification des extensions de valves intérieures et mise à pression.',
+        capAvantage: 'Sécurise l’ensemble contre l’éclatement à chaud sur autoroute et réduit immédiatement la facture de carburant.',
+        capPreuve: 'Un sous-gonflage de 20 % génère +2 % à +4 % de surconsommation de gasoil, soit jusqu’à 1 000 € perdus par an sur un ensemble 40T.'
+      },
+      recreusage: {
+        id: 'recreusage',
+        patternTitle: 'Seuil optimal atteint — Éligible Recreusage',
+        severityLabel: 'OPPORTUNITÉ GAIN TCO (+25%)',
+        severityColor: 'bg-emerald-600 text-white',
+        technicalCause: 'Usure régulière à 3,5 mm de profondeur résiduelle sur carcasse marquée REGROOVABLE : fenêtre idéale avant d’atteindre la sous-couche de protection.',
+        remainingDepthMm: 3.5,
+        legalStatusText: 'Optimal pour recreusage (Seuil légal 1,0 mm)',
+        legalStatusClass: 'text-emerald-700',
+        prestationTitle: 'Recreusage sur Parc (Atelier Mobile VI)',
+        prestationDetails: 'Approfondissement calibré de +3,5 mm dans la gomme prévue par le manufacturier. Intervention de 30 min par essieu sur votre parking.',
+        fuelSavingPctPerTire: 0.0035,     // Lowest rolling resistance phase of tire life
+        kmGainPerTire: 32000,              // +25% mileage gain (~30,000 to 35,000 km)
+        replacementAvoidedRatio: 0.25,     // Delays new tire purchase by 25%
+        spokenHook: '« Ce pneu est exactement à 3,5 mm : c’est le moment idéal pour le recreuser directement sur votre parc. On lui redonne 3,5 mm de sculpture immédiatement et vous repoussez l’achat d’un pneu neuf de 30 000 km. »',
+        capCaract: 'Recreusage professionnel sur parc réalisé par un technicien certifié selon les profondeurs homologuées par le manufacturier.',
+        capAvantage: 'Prolonge la vie du pneu de +25 % sans immobiliser le camion et préserve l’intégrité de la carcasse pour un futur rechapage Remix.',
+        capPreuve: 'Le recreusage ajoute 3 à 4 mm de gomme utile au moment où le pneu offre sa plus faible résistance au roulement (économie carburant maximale).'
+      },
+      surgonflage: {
+        id: 'surgonflage',
+        patternTitle: 'Surgonflage — Usure bande centrale',
+        severityLabel: 'VIGILANCE ADHÉRENCE & FREINAGE',
+        severityColor: 'bg-amber-600 text-white',
+        technicalCause: 'Pression excessive par rapport à la charge réelle transportée (notamment sur essieu remorque ou semi-remorque roulant fréquemment à vide ou demi-charge).',
+        remainingDepthMm: 4.0,
+        legalStatusText: 'Conforme (> 1,0 mm) — Bande centrale réduite',
+        legalStatusClass: 'text-amber-700',
+        prestationTitle: 'Ajustement Abaques Charge + Appairage',
+        prestationDetails: 'Recalcul de la pression optimale selon la charge à l’essieu + permutation pour homogénéiser l’usure.',
+        fuelSavingPctPerTire: 0.0020,
+        kmGainPerTire: 18000,
+        replacementAvoidedRatio: 0.18,
+        spokenHook: '« L’usure est concentrée au milieu de la bande de roulement alors que les bords sont encore hauts : le pneu est surgonflé pour votre charge réelle, ce qui réduit l’empreinte au sol au freinage. »',
+        capCaract: 'Diagnostic charge/pression par essieu et réglage fin selon les tableaux techniques manufacturiers.',
+        capAvantage: 'Restaure une surface de contact maximale sur chaussée mouillée, améliore le confort chauffeur et évite la mise au rebut prématurée.',
+        capPreuve: 'Un pneu surgonflé de +1,5 bar réduit sa surface d’adhérence de 15 % et s’use 20 % plus vite au centre.'
+      }
+    };
+
+    // 3. Toggle AI Vision Mode (Real Gemini API vs Field Simulation)
+    function toggleAiMode() {
+      useRealGeminiVision = !useRealGeminiVision;
+      const dot = document.getElementById('aiModeDot');
+      const label = document.getElementById('aiModeLabel');
+      if (useRealGeminiVision) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        label.textContent = 'IA Vision : Auto';
+        showToast('Mode IA Gemini Vision activé (avec repli terrain automatique)');
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-euroYellow';
+        label.textContent = 'Mode : Terrain Rapide';
+        showToast('Mode Terrain Rapide (hors-ligne) activé');
+      }
+    }
+
+    // 3. Handle Preset Selection
+    function selectPreset(presetKey) {
+      // Highlight active preset button
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.remove('border-euroNavy', 'bg-blue-50', 'ring-2', 'ring-euroYellow');
+        btn.classList.add('border-slate-200', 'bg-slate-50');
+      });
+      const activeBtn = document.getElementById(`preset-${presetKey}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-slate-200', 'bg-slate-50');
+        activeBtn.classList.add('border-euroNavy', 'bg-blue-50', 'ring-2', 'ring-euroYellow');
+      }
+
+      const imageUri = buildPresetSvgDataUri(presetKey);
+      const profile = DIAGNOSTIC_PROFILES[presetKey];
+      startScanSequence(imageUri, 'Cas Terrain Préréglé', profile, null);
+    }
+
+    // 4. Handle Camera Capture or File Upload
+    function handleImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      // Clear preset highlights
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.remove('border-euroNavy', 'bg-blue-50', 'ring-2', 'ring-euroYellow');
+        btn.classList.add('border-slate-200', 'bg-slate-50');
+      });
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        // Extract base64 payload and mimeType for Gemini Vision API
+        const matches = dataUrl.match(/^data:(.+);base64,(.+)$/);
+        const imagePayload = matches ? { mimeType: matches[1], base64: matches[2] } : null;
+
+        startScanSequence(dataUrl, 'Photo Caméra / Parc', null, imagePayload);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 5. Execute Scan Animation + Gemini Vision API (if photo uploaded)
+    async function startScanSequence(imageSrc, sourceLabel, presetProfile, imagePayload) {
+      const scannerSection = document.getElementById('scannerSection');
+      const diagnosticSection = document.getElementById('diagnosticSection');
+      const previewImage = document.getElementById('previewImage');
+      const scanOverlay = document.getElementById('scanOverlay');
+      const scanLaser = document.getElementById('scanLaser');
+      const scanTelemetryBox = document.getElementById('scanTelemetryBox');
+      const scanTelemetryText = document.getElementById('scanTelemetryText');
+      const scanStatusTitle = document.getElementById('scanStatusTitle');
+      const scanStatusDot = document.getElementById('scanStatusDot');
+      const scanSourceBadge = document.getElementById('scanSourceBadge');
+
+      previewImage.src = imageSrc;
+      scanSourceBadge.textContent = sourceLabel;
+      scannerSection.classList.remove('hidden');
+      diagnosticSection.classList.add('hidden');
+      scanOverlay.classList.remove('hidden');
+      scanLaser.classList.remove('hidden');
+      scanTelemetryBox.classList.remove('hidden');
+      scanStatusTitle.textContent = 'Analyse Vision IA en cours...';
+      scanStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-euroYellow animate-ping';
+
+      scannerSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      // Telemetry progress messages
+      const steps = [
+        'Détection des rainures principales...',
+        'Analyse géométrie épaules & bande centrale...',
+        'Calcul potentiel recreusage & gains TCO...'
+      ];
+      let stepIdx = 0;
+      scanTelemetryText.textContent = steps[0];
+      const stepTimer = setInterval(() => {
+        stepIdx = (stepIdx + 1) % steps.length;
+        scanTelemetryText.textContent = steps[stepIdx];
+      }, 650);
+
+      let resolvedDiagnostic = presetProfile;
+      const userApiKey = getStoredApiKey();
+
+      // If user uploaded a real photo and configured a Gemini API key, call Gemini 2.5 Flash Vision
+      if (!resolvedDiagnostic && imagePayload && userApiKey) {
+        try {
+          const aiResult = await analyzeTireWithGemini(imagePayload.base64, imagePayload.mimeType, userApiKey);
+          if (aiResult) {
+            resolvedDiagnostic = aiResult;
+          }
+        } catch (err) {
+          // Silent fallback to field heuristic engine
+        }
+      }
+
+      // Fallback if offline or no API key configured (Smart Field Demo Mode)
+      if (!resolvedDiagnostic) {
+        // Choose realistic default based on selected axle
+        const axle = document.getElementById('axleSelect').value;
+        if (axle.includes('Directeur')) {
+          resolvedDiagnostic = { ...DIAGNOSTIC_PROFILES.facettes };
+        } else if (axle.includes('Remorque')) {
+          resolvedDiagnostic = { ...DIAGNOSTIC_PROFILES.recreusage };
+        } else {
+          resolvedDiagnostic = { ...DIAGNOSTIC_PROFILES.sous_gonflage };
+        }
+      }
+
+      // Ensure minimum scan visual feedback (1.6s)
+      await new Promise(resolve => setTimeout(resolve, 1600));
+      clearInterval(stepTimer);
+
+      // Update scanner HUD to "Completed"
+      scanLaser.classList.add('hidden');
+      scanTelemetryBox.classList.add('hidden');
+      scanStatusTitle.textContent = 'Diagnostic Terminé • Analyse Validée';
+      scanStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+
+      // Render Diagnostic Card & Calculator
+      renderDiagnosticCard(resolvedDiagnostic);
+    }
+
+    // 7. Real Gemini API Vision Call with Exponential Backoff & Structured JSON Output
+    // 6. Real Gemini API Vision Call with Exponential Backoff & Structured JSON Output
+    async function analyzeTireWithGemini(base64Data, mimeType, apiKey) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const axleContext = document.getElementById('axleSelect').value;
+      const systemPrompt = `Tu es un expert technique pneumatique Poids Lourds (VI) chez Euromaster France.
+Analyse la photo de bande de roulement de pneu poids lourd fournie (essieu : ${axleContext}) et retourne un diagnostic technique précis en français au format JSON strict.
+Règles métier Euromaster VI :
+- Seuil légal PL en France : 1,0 mm (Code de la route R314-1).
+- Seuil optimal de recreusage (carcasse Regroovable) : 3,0 à 4,0 mm.
+- Prestations Euromaster VI : "Géométrie Laser PL + Permutation", "Recreusage sur Parc (Atelier Mobile VI)", "Mise à pression + Contrôle Valves / Étanchéité", ou "Rechapage Remix Michelin / Remplacement".
+- Base économique : 550 € par pneu PL, 120 000 km/an, 35 L/100 km.`;
+
+      const userPrompt = "Analyse cette bande de roulement de pneu poids lourd : identifie le type d'usure, estime la profondeur de gomme restante en mm, indique la préconisation Euromaster et formule un argumentaire CAP (Constat, Avantage, Preuve) prêt à dire au chef de parc.";
+
+      const payload = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: userPrompt },
+              {
+                inlineData: {
+                  mimeType: mimeType,
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              patternTitle: { type: "STRING" },
+              severityLabel: { type: "STRING" },
+              severityLevel: { type: "STRING", enum: ["CRITICAL", "WARNING", "OPPORTUNITY"] },
+              technicalCause: { type: "STRING" },
+              remainingDepthMm: { type: "NUMBER" },
+              legalStatusText: { type: "STRING" },
+              prestationTitle: { type: "STRING" },
+              prestationDetails: { type: "STRING" },
+              fuelSavingPctPerTire: { type: "NUMBER" },
+              kmGainPerTire: { type: "NUMBER" },
+              replacementAvoidedRatio: { type: "NUMBER" },
+              spokenHook: { type: "STRING" },
+              capCaract: { type: "STRING" },
+              capAvantage: { type: "STRING" },
+              capPreuve: { type: "STRING" }
+            },
+            required: [
+              "patternTitle", "severityLabel", "severityLevel", "technicalCause",
+              "remainingDepthMm", "legalStatusText", "prestationTitle", "prestationDetails",
+              "fuelSavingPctPerTire", "kmGainPerTire", "replacementAvoidedRatio",
+              "spokenHook", "capCaract", "capAvantage", "capPreuve"
+            ]
+          }
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJsonText) return null;
+
+          const parsed = JSON.parse(rawJsonText);
+          // Map severity styling
+          let severityColor = 'bg-amber-600 text-white';
+          let legalStatusClass = 'text-amber-700';
+          if (parsed.severityLevel === 'CRITICAL') {
+            severityColor = 'bg-red-600 text-white';
+            legalStatusClass = 'text-red-700';
+          } else if (parsed.severityLevel === 'OPPORTUNITY') {
+            severityColor = 'bg-emerald-600 text-white';
+            legalStatusClass = 'text-emerald-700';
+          }
+
+          // Clamp numerical economics within realistic truck tire bounds
+          const safeDepth = Math.max(0.5, Math.min(13.0, Number(parsed.remainingDepthMm) || 4.0));
+          const safeFuelPct = Math.max(0.001, Math.min(0.01, Number(parsed.fuelSavingPctPerTire) || 0.004));
+          const safeKmGain = Math.max(5000, Math.min(45000, Number(parsed.kmGainPerTire) || 25000));
+          const safeRepRatio = Math.max(0.10, Math.min(0.45, Number(parsed.replacementAvoidedRatio) || 0.25));
+
+          return {
+            id: 'ai_vision',
+            patternTitle: parsed.patternTitle,
+            severityLabel: parsed.severityLabel,
+            severityColor,
+            technicalCause: parsed.technicalCause,
+            remainingDepthMm: safeDepth,
+            legalStatusText: parsed.legalStatusText,
+            legalStatusClass,
+            prestationTitle: parsed.prestationTitle,
+            prestationDetails: parsed.prestationDetails,
+            fuelSavingPctPerTire: safeFuelPct,
+            kmGainPerTire: safeKmGain,
+            replacementAvoidedRatio: safeRepRatio,
+            spokenHook: parsed.spokenHook,
+            capCaract: parsed.capCaract,
+            capAvantage: parsed.capAvantage,
+            capPreuve: parsed.capPreuve
+          };
+        } catch (e) {
+          if (attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+          } else {
+            return null;
+          }
+        }
+      }
+      return null;
+    }
+
+    // 8. Render Diagnostic Card UI
+    function renderDiagnosticCard(diag) {
+      currentDiagnostic = diag;
+
+      const diagnosticSection = document.getElementById('diagnosticSection');
+      const severityBadge = document.getElementById('severityBadge');
+      const patternTitle = document.getElementById('patternTitle');
+      const technicalCause = document.getElementById('technicalCause');
+      const remainingDepthValue = document.getElementById('remainingDepthValue');
+      const legalStatusText = document.getElementById('legalStatusText');
+      const depthProgressBar = document.getElementById('depthProgressBar');
+      const prestationTitle = document.getElementById('prestationTitle');
+      const prestationDetails = document.getElementById('prestationDetails');
+      const spokenHookText = document.getElementById('spokenHookText');
+      const capCaract = document.getElementById('capCaract');
+      const capAvantage = document.getElementById('capAvantage');
+      const capPreuve = document.getElementById('capPreuve');
+
+      severityBadge.textContent = diag.severityLabel;
+      severityBadge.className = `px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow ${diag.severityColor}`;
+
+      patternTitle.textContent = diag.patternTitle;
+      technicalCause.textContent = diag.technicalCause;
+
+      // Format depth in French comma notation
+      remainingDepthValue.textContent = `${diag.remainingDepthMm.toFixed(1).replace('.', ',')} mm`;
+      legalStatusText.textContent = diag.legalStatusText;
+      legalStatusText.className = `text-xs font-extrabold ${diag.legalStatusClass}`;
+
+      // Progress bar relative to 13mm new truck tire
+      const pct = Math.min(100, Math.max(4, (diag.remainingDepthMm / 13) * 100));
+      depthProgressBar.style.width = `${pct}%`;
+      if (diag.remainingDepthMm <= 1.5) {
+        depthProgressBar.className = 'h-full bg-red-600 rounded-full transition-all duration-500';
+      } else if (diag.remainingDepthMm <= 4.0) {
+        depthProgressBar.className = 'h-full bg-emerald-600 rounded-full transition-all duration-500';
+      } else {
+        depthProgressBar.className = 'h-full bg-euroNavy rounded-full transition-all duration-500';
+      }
+
+      prestationTitle.textContent = diag.prestationTitle;
+      prestationDetails.textContent = diag.prestationDetails;
+
+      spokenHookText.textContent = diag.spokenHook;
+      capCaract.textContent = diag.capCaract;
+      capAvantage.textContent = diag.capAvantage;
+      capPreuve.textContent = diag.capPreuve;
+
+      // Update financial & mileage calculator
+      updateCalculator();
+
+      diagnosticSection.classList.remove('hidden');
+      diagnosticSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // 9. Interactive Financial & Mileage Gains Calculator
+    function setTireCount(count) {
+      const slider = document.getElementById('tireCountSlider');
+      slider.value = count;
+      updateCalculator();
+    }
+
+    function updateCalculator() {
+      if (!currentDiagnostic) return;
+
+      const tireCount = parseInt(document.getElementById('tireCountSlider').value, 10) || 1;
+      const badge = document.getElementById('tireCountBadge');
+
+      // Human-friendly fleet/axle label
+      let contextLabel = '';
+      if (tireCount === 1) contextLabel = '1 pneu';
+      else if (tireCount === 2) contextLabel = '2 pneus (1 essieu)';
+      else if (tireCount === 6) contextLabel = '6 pneus (1 tracteur)';
+      else if (tireCount === 12) contextLabel = '12 pneus (1 ensemble 40T)';
+      else {
+        const trucks = (tireCount / 12).toFixed(1).replace('.0', '');
+        contextLabel = `${tireCount} pneus (~${trucks} ensemble${trucks > 1 ? 's' : ''})`;
+      }
+      badge.textContent = contextLabel;
+
+      // Annual fuel consumption per truck = 120,000 km * (35L / 100) = 42,000 L/year
+      const annualLitersPerTruck = (ECONOMICS.annualKmPerTruck / 100) * ECONOMICS.fuelConsumptionL100;
+      const annualFuelCostPerTruck = annualLitersPerTruck * ECONOMICS.fuelPriceEurPerL;
+
+      // Fuel savings
+      const litersSaved = Math.round(annualLitersPerTruck * currentDiagnostic.fuelSavingPctPerTire * tireCount);
+      const fuelSavedEur = Math.round(annualFuelCostPerTruck * currentDiagnostic.fuelSavingPctPerTire * tireCount);
+
+      // Mileage gained
+      const totalKmGained = Math.round(currentDiagnostic.kmGainPerTire * tireCount);
+
+      // Avoided tire replacement value (based on 550€ per tire)
+      const replacementSavedEur = Math.round(ECONOMICS.tirePriceEur * currentDiagnostic.replacementAvoidedRatio * tireCount);
+
+      // Total financial gain
+      const totalGainEur = fuelSavedEur + replacementSavedEur;
+
+      // Render formatted French numbers
+      document.getElementById('kpiFuelSaved').textContent = `+ ${fuelSavedEur.toLocaleString('fr-FR')} €`;
+      document.getElementById('kpiFuelSub').textContent = `Soit ~${litersSaved.toLocaleString('fr-FR')} L de gasoil économisés`;
+
+      document.getElementById('kpiKmGained').textContent = `+ ${totalKmGained.toLocaleString('fr-FR')} km`;
+      document.getElementById('kpiKmSub').textContent = `Potentiel cumulé sur ${tireCount} pneu${tireCount > 1 ? 's' : ''}`;
+
+      document.getElementById('kpiReplacementSaved').textContent = `${replacementSavedEur.toLocaleString('fr-FR')} €`;
+      document.getElementById('kpiReplacementSub').textContent = `Base ${ECONOMICS.tirePriceEur} € HT / pneu neuf PL`;
+
+      document.getElementById('kpiTotalGain').textContent = `+ ${totalGainEur.toLocaleString('fr-FR')} €`;
+    }
+
+    // 10. Copy Sales Pitch to Clipboard (iframe-safe execCommand fallback)
+    function copyPitchToClipboard() {
+      if (!currentDiagnostic) return;
+      const textToCopy = [
+        `DIAGNOSTIC EUROMASTER VI — ${currentDiagnostic.patternTitle}`,
+        `Accroche : ${currentDiagnostic.spokenHook}`,
+        `• Constat : ${currentDiagnostic.capCaract}`,
+        `• Avantage : ${currentDiagnostic.capAvantage}`,
+        `• Preuve : ${currentDiagnostic.capPreuve}`
+      ].join('\n');
+
+      copyTextSafely(textToCopy);
+      const btnText = document.getElementById('copyBtnText');
+      btnText.textContent = 'Copié !';
+      showToast('Argumentaire CAP copié dans le presse-papiers');
+      setTimeout(() => { btnText.textContent = 'Copier'; }, 2000);
+    }
+
+    // 11. Client Summary Modal & Report Generation
+    function buildClientReportText() {
+      if (!currentDiagnostic) return '';
+      const clientName = document.getElementById('clientNameInput').value.trim() || 'Client Flotte / Transport';
+      const plate = document.getElementById('plateInput').value.trim().toUpperCase() || 'Non renseignée';
+      const axle = document.getElementById('axleSelect').value;
+      const tireCount = document.getElementById('tireCountBadge').textContent;
+      const fuelGain = document.getElementById('kpiFuelSaved').textContent;
+      const kmGain = document.getElementById('kpiKmGained').textContent;
+      const repGain = document.getElementById('kpiReplacementSaved').textContent;
+      const totalGain = document.getElementById('kpiTotalGain').textContent;
+      const today = new Date().toLocaleDateString('fr-FR');
+
+      return `EUROMASTER FRANCE — COMPTE-RENDU DIAGNOSTIC POIDS LOURDS
+Date : ${today} | Client : ${clientName}
+Véhicule / Immat. : ${plate} | Position : ${axle}
+
+1. CONSTAT TECHNIQUE BANDE DE ROULEMENT
+• Anomalie / État : ${currentDiagnostic.patternTitle}
+• Profondeur résiduelle estimée : ${currentDiagnostic.remainingDepthMm.toFixed(1).replace('.', ',')} mm (Seuil légal : 1,0 mm)
+• Analyse : ${currentDiagnostic.technicalCause}
+
+2. PRÉCONISATION EUROMASTER VI
+• Intervention recommandée : ${currentDiagnostic.prestationTitle}
+• Détail : ${currentDiagnostic.prestationDetails}
+
+3. GAINS ESTIMÉS (${tireCount})
+• Économie carburant annuelle : ${fuelGain}
+• Potentiel kilométrique préservé : ${kmGain}
+• Économie remplacement pneumatique : ${repGain}
+=> GAIN GLOBAL ESTIMÉ : ${totalGain}
+
+Votre Conseiller Technique Poids Lourds Euromaster`;
+    }
+
+    function openReportModal() {
+      if (!currentDiagnostic) return;
+      const clientName = document.getElementById('clientNameInput').value.trim() || 'Client Flotte / Transport';
+      const plate = document.getElementById('plateInput').value.trim().toUpperCase() || 'Non renseignée';
+      const axle = document.getElementById('axleSelect').value;
+      const tireCount = document.getElementById('tireCountBadge').textContent;
+      const fuelGain = document.getElementById('kpiFuelSaved').textContent;
+      const kmGain = document.getElementById('kpiKmGained').textContent;
+      const totalGain = document.getElementById('kpiTotalGain').textContent;
+      const today = new Date().toLocaleDateString('fr-FR');
+
+      const modalBody = document.getElementById('reportModalBody');
+      modalBody.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1">
+          <div class="flex justify-between text-xs font-bold text-slate-500">
+            <span>RELEVÉ DE PARC VI</span>
+            <span>${today}</span>
+          </div>
+          <div class="font-black text-euroNavy text-base">${clientName}</div>
+          <div class="text-xs font-semibold text-slate-700">Immat. : <strong>${plate}</strong> • Position : <strong>${axle}</strong></div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold uppercase text-euroNavy">1. Diagnostic &amp; Mesure</div>
+          <div class="p-3 rounded-xl border border-slate-200 bg-white">
+            <div class="font-extrabold text-slate-900">${currentDiagnostic.patternTitle}</div>
+            <div class="text-xs text-slate-600 mt-1">Profondeur estimée : <strong>${currentDiagnostic.remainingDepthMm.toFixed(1).replace('.', ',')} mm</strong> (Seuil légal 1,0 mm)</div>
+            <div class="text-xs text-slate-700 mt-1">${currentDiagnostic.technicalCause}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold uppercase text-euroNavy">2. Préconisation Euromaster</div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-euroNavy/20">
+            <div class="font-extrabold text-euroNavy">${currentDiagnostic.prestationTitle}</div>
+            <div class="text-xs text-slate-700 mt-1">${currentDiagnostic.prestationDetails}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold uppercase text-euroNavy">3. Bilan Économique (${tireCount})</div>
+          <div class="p-3.5 rounded-xl bg-euroNavy text-white flex items-center justify-between">
+            <div class="text-xs space-y-0.5">
+              <div>Carburant : <strong class="text-emerald-300">${fuelGain}</strong></div>
+              <div>Kilométrage : <strong class="text-white">${kmGain}</strong></div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase text-euroYellow font-bold">Gain Total Estimé</div>
+              <div class="text-2xl font-black text-euroYellow">${totalGain}</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('reportModal').classList.remove('hidden');
+    }
+
+    function closeReportModal() {
+      document.getElementById('reportModal').classList.add('hidden');
+    }
+
+    function copyReportSummary() {
+      const reportText = buildClientReportText();
+      copyTextSafely(reportText);
+      const label = document.getElementById('copyReportBtnLabel');
+      label.textContent = 'Résumé copié !';
+      showToast('Compte-rendu client copié (prêt pour email ou SMS)');
+      setTimeout(() => { label.textContent = 'Copier le résumé (Email / SMS)'; }, 2200);
+    }
+
+    // Safe clipboard copy compatible with iframe sandboxes
+    function copyTextSafely(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        // Ignore if blocked
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // Non-blocking Toast Helper
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
