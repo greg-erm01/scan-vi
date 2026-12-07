@@ -99,22 +99,22 @@
       border-radius: 50%;
       background: #002855;
       border: 4px solid #FFDD00;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 40, 85, 0.35);
-    }
-
-    /* Print styling for client summary report */
+    /* Print styling for client summary report (A4 Single Page with Euromaster Watermark) */
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
       body {
         background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       .no-print {
         display: none !important;
       }
-      #diagnosticSection {
+      #printReportSheet {
         display: block !important;
-        box-shadow: none !important;
-        border: none !important;
       }
     }
 
@@ -288,7 +288,7 @@
   </div>
 
   <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5">
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 no-print">
 
     <!-- VEHICLE / FLEET CONTEXT BAR (Quick editable field metadata) -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 no-print">
@@ -494,195 +494,193 @@
               </div>
 
               <div class="flex items-center justify-between gap-2">
-                <span id="remainingDepthValue" class="text-3xl font-black text-euroNavy">4,8 mm</span>
-                <div class="flex items-center gap-1 no-print">
-                  <button type="button" onclick="adjustDepthMm(-0.5)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:border-euroNavy font-black text-euroNavy text-base flex items-center justify-center">−</button>
-                  <button type="button" onclick="adjustDepthMm(0.5)" class="w-8 h-8 rounded-lg bg-white border border-slate-300 hover:border-euroNavy font-black text-euroNavy text-base flex items-center justify-center">+</button>
+                <button type="button" onclick="adjustDepthMm(-0.5)" class="w-10 h-10 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 font-black text-lg text-euroNavy flex items-center justify-center shadow-sm active:scale-95 transition no-print">−</button>
+                <div class="text-center">
+                  <div id="remainingDepthValue" class="text-2xl sm:text-3xl font-black text-euroNavy leading-none">4,8 mm</div>
+                  <div id="legalStatusText" class="text-xs font-extrabold text-emerald-700 mt-1">Conforme Code de la route (R314-1)</div>
                 </div>
+                <button type="button" onclick="adjustDepthMm(0.5)" class="w-10 h-10 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 font-black text-lg text-euroNavy flex items-center justify-center shadow-sm active:scale-95 transition no-print">+</button>
               </div>
 
-              <!-- Interactive Tread Depth Slider (0.5 mm to 14.0 mm) -->
-              <input id="depthMmSlider" type="range" min="0.5" max="14.0" step="0.5" value="4.8" class="euro-slider no-print" oninput="handleDepthSliderChange()" />
-
-              <div class="flex items-center justify-between text-[11px] font-bold">
-                <span id="legalStatusText" class="text-emerald-700">Conforme (R314-1)</span>
-                <span class="text-slate-500">Neuf : ~13-14 mm</span>
+              <input id="depthMmSlider" type="range" min="0.5" max="14.0" step="0.1" value="4.8" oninput="handleDepthSliderChange()" class="euro-slider no-print" />
+              <div class="flex justify-between text-[10px] font-bold text-slate-400">
+                <span>0,5 mm (Hors cote)</span>
+                <span>3,5 mm (Recreusage)</span>
+                <span>14 mm (Neuf)</span>
               </div>
             </div>
 
-            <!-- Euromaster Recommended Intervention Card -->
-            <div class="bg-euroNavy text-white rounded-xl p-3.5 border-2 border-euroNavy flex flex-col justify-between">
+            <!-- Euromaster Recommended Prestation Card -->
+            <div class="bg-euroYellow/25 rounded-xl p-3.5 border-2 border-euroYellow flex flex-col justify-between">
               <div>
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-extrabold uppercase text-euroYellow tracking-wider">Préconisation Euromaster</span>
-                  <svg class="w-5 h-5 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
+                <div class="text-xs font-extrabold uppercase text-euroNavy">Préconisation Euromaster</div>
+                <div id="prestationTitle" class="text-lg font-black text-euroNavy mt-1 leading-snug">
+                  Géométrie Laser PL + Retournement / Permutation
                 </div>
-                <div id="prestationTitle" class="text-lg font-black text-white mt-1.5 leading-snug">
-                  Géométrie Laser PL + Permutation
-                </div>
+                <p id="prestationDetails" class="text-xs text-slate-800 font-semibold mt-1.5 leading-relaxed">
+                  Réglage du parallélisme et de l’alignement des essieux selon les spécifications constructeur en centre VI (45 min).
+                </p>
               </div>
-              <div id="prestationDetails" class="text-xs text-slate-200 font-medium mt-2 pt-2 border-t border-white/15">
-                Contrôle et réglage des angles en centre VI (durée : 45 min) pour stopper la rippe latérale.
+              <div class="mt-3 pt-2 border-t border-euroNavy/15 flex items-center justify-between text-[11px] font-extrabold text-euroNavy">
+                <span>Intervention Atelier VI ou Mobile</span>
+                <span class="bg-euroNavy text-euroYellow px-2 py-0.5 rounded">Prioritaire</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 4. QUANTIFIED FINANCIAL & MILEAGE GAINS CALCULATOR (FULLY CONFIGURABLE) -->
+      <!-- 3. INTERACTIVE TCO & FUEL SAVINGS CALCULATOR -->
       <div class="bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden">
-        <div class="bg-euroNavy px-4 py-3.5 flex items-center justify-between">
+        <div class="bg-euroNavy px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-xs flex items-center justify-center">3</span>
             <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide">Calculateur de Gains &amp; TCO Flotte</h2>
           </div>
-          <button type="button" onclick="resetEconomicsDefaults()" class="no-print text-[11px] font-bold bg-white/15 hover:bg-white/25 text-euroYellow px-2.5 py-1 rounded-lg transition">
-            Valeurs standard
-          </button>
+          <span id="liveFuelStatusBadge" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+            Gazole France en direct
+          </span>
         </div>
 
-        <div class="p-4 sm:p-5 space-y-5">
-          <!-- Interactive Fleet / Tire Slider -->
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="tireCountSlider" class="text-sm font-extrabold text-euroNavy">
-                Périmètre concerné (Pneus / Véhicules) :
-              </label>
-              <div class="flex items-center gap-2">
-                <span id="tireCountBadge" class="bg-euroNavy text-euroYellow font-black text-base px-3 py-1 rounded-xl shadow-sm">
-                  2 pneus (1 essieu)
-                </span>
-              </div>
-            </div>
-
-            <input id="tireCountSlider" type="range" min="1" max="60" value="2" class="euro-slider" oninput="updateCalculator()" />
-
-            <!-- Quick Fleet Preset Pills -->
-            <div class="flex flex-wrap gap-2 pt-1 no-print">
-              <button type="button" onclick="setTireCount(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Pneu</button>
-              <button type="button" onclick="setTireCount(2)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Essieu (2 pneus)</button>
-              <button type="button" onclick="setTireCount(6)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Tracteur (6 pneus)</button>
-              <button type="button" onclick="setTireCount(12)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">1 Ensemble 40T (12 pneus)</button>
-              <button type="button" onclick="setTireCount(60)" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-white border border-slate-300 hover:border-euroNavy text-slate-700 transition">Flotte 5 ensembles (60)</button>
-            </div>
-          </div>
-
-          <!-- Configurable Fleet Exploitation Parameters -->
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-euroNavy">
-                Paramètres d'exploitation du client :
-              </div>
-              <span id="liveFuelStatusBadge" class="text-[11px] font-bold bg-blue-100 text-euroNavy px-2.5 py-0.5 rounded-full">
-                Gazole France : chargement moyenne en cours...
+        <div class="p-4 sm:p-5 space-y-4">
+          <!-- Scope Selector (Number of Tires / Vehicles) -->
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-slate-700">Périmètre concerné (Pneus / Véhicules) :</span>
+              <span id="tireCountBadge" class="bg-euroNavy text-euroYellow font-black text-xs sm:text-sm px-3 py-1 rounded-lg">
+                2 pneus (1 essieu)
               </span>
             </div>
+
+            <input id="tireCountSlider" type="range" min="1" max="60" step="1" value="2" oninput="updateCalculator()" class="euro-slider" />
+
+            <!-- Quick Fleet Presets -->
+            <div class="grid grid-cols-4 gap-2 pt-1">
+              <button type="button" onclick="setTireCount(1)" class="py-1.5 px-2 rounded-lg bg-white hover:bg-euroNavy hover:text-white border border-slate-300 text-xs font-extrabold text-euroNavy transition">1 pneu</button>
+              <button type="button" onclick="setTireCount(2)" class="py-1.5 px-2 rounded-lg bg-white hover:bg-euroNavy hover:text-white border border-slate-300 text-xs font-extrabold text-euroNavy transition">1 essieu (2)</button>
+              <button type="button" onclick="setTireCount(6)" class="py-1.5 px-2 rounded-lg bg-white hover:bg-euroNavy hover:text-white border border-slate-300 text-xs font-extrabold text-euroNavy transition">1 tracteur (6)</button>
+              <button type="button" onclick="setTireCount(12)" class="py-1.5 px-2 rounded-lg bg-white hover:bg-euroNavy hover:text-white border border-slate-300 text-xs font-extrabold text-euroNavy transition">40T (12)</button>
+            </div>
+          </div>
+
+          <!-- Configurable Fleet Operating Parameters -->
+          <div class="bg-blue-50/50 rounded-xl p-3.5 border border-euroNavy/15 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-euroNavy">Paramètres d'exploitation du client :</span>
+              <button type="button" onclick="resetEconomicsDefaults()" class="text-[11px] font-bold text-euroNavy underline hover:text-euroNavyLight">
+                Valeurs standard
+              </button>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="paramAnnualKm" class="block text-xs font-extrabold text-slate-700 mb-1">Kilométrage annuel (km / an / camion)</label>
-                <input id="paramAnnualKm" type="number" step="5000" min="10000" max="400000" value="120000" oninput="updateCalculator()" class="w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2.5 text-base font-black text-euroNavy focus:border-euroNavy focus:outline-none" />
+                <label for="paramAnnualKm" class="block text-[11px] font-bold text-slate-700 mb-1">Kilométrage annuel (km / an / camion)</label>
+                <input id="paramAnnualKm" type="number" min="1000" max="500000" step="5000" value="120000" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
               </div>
               <div>
-                <label for="paramFuelConso" class="block text-xs font-extrabold text-slate-700 mb-1">Consommation moyenne (L / 100 km)</label>
-                <input id="paramFuelConso" type="number" step="0.5" min="15" max="70" value="35" oninput="updateCalculator()" class="w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2.5 text-base font-black text-euroNavy focus:border-euroNavy focus:outline-none" />
+                <label for="paramFuelConso" class="block text-[11px] font-bold text-slate-700 mb-1">Consommation moyenne (L / 100 km)</label>
+                <input id="paramFuelConso" type="number" min="10" max="80" step="0.5" value="35" oninput="updateCalculator()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-extrabold text-euroNavy focus:border-euroNavy focus:outline-none" />
               </div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs font-semibold text-slate-600">
-              <span>Réf. pneu PL neuf : <strong class="text-euroNavy">550 € HT</strong> (fixe)</span>
-              <span>Moyenne Gazole (B7) : <strong id="liveFuelPriceDisplay" class="text-euroNavy">1,45 € HT/L</strong> <span id="liveFuelTtcNote" class="text-[11px] text-slate-500">(soit 1,74 € TTC/L)</span></span>
+
+            <!-- Read-only Fixed Tire Reference & Live French Gazole Average -->
+            <div class="pt-2 border-t border-euroNavy/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="font-semibold text-slate-700">
+                Réf. pneu PL neuf : <strong class="text-euroNavy">550 € HT</strong> <span class="text-[11px] text-slate-500">(fixe)</span>
+              </div>
+              <div class="font-semibold text-slate-700">
+                Moyenne Gazole (B7) : <strong id="liveFuelPriceDisplay" class="text-euroNavy">1,45 € HT/L</strong>
+                <span id="liveFuelTtcNote" class="text-[11px] text-slate-500">(soit 1,74 € TTC/L)</span>
+              </div>
             </div>
           </div>
 
-          <!-- 3 Big KPI Result Cards -->
+          <!-- 3 KPI Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <!-- Fuel Saved -->
-            <div class="rounded-xl border-2 border-emerald-600/25 bg-emerald-50/70 p-3.5">
-              <div class="text-xs font-extrabold uppercase text-emerald-900">Économie Carburant / an</div>
-              <div id="kpiFuelSaved" class="text-2xl sm:text-3xl font-black text-emerald-700 mt-1">+ 480 €</div>
-              <div id="kpiFuelSub" class="text-xs font-semibold text-emerald-800 mt-1">Soit ~280 L de gasoil économisés</div>
+            <div class="rounded-xl border-2 border-emerald-600/25 bg-emerald-50/70 p-3.5 text-center">
+              <div class="text-[11px] font-extrabold uppercase text-emerald-900">Économie Carburant / an</div>
+              <div id="kpiFuelSaved" class="text-2xl sm:text-3xl font-black text-emerald-700 my-1">+ 480 €</div>
+              <div id="kpiFuelSub" class="text-[11px] font-semibold text-emerald-800">Soit ~331 L de gasoil économisés</div>
             </div>
 
-            <!-- Mileage Gained -->
-            <div class="rounded-xl border-2 border-euroNavy/25 bg-blue-50/70 p-3.5">
-              <div class="text-xs font-extrabold uppercase text-euroNavy">Potentiel Km Préservé</div>
-              <div id="kpiKmGained" class="text-2xl sm:text-3xl font-black text-euroNavy mt-1">+ 35 000 km</div>
-              <div id="kpiKmSub" class="text-xs font-semibold text-slate-700 mt-1">Rendement carcasse optimisé</div>
+            <div class="rounded-xl border-2 border-euroNavy/25 bg-blue-50/70 p-3.5 text-center">
+              <div class="text-[11px] font-extrabold uppercase text-euroNavy">Potentiel Km Préservé</div>
+              <div id="kpiKmGained" class="text-2xl sm:text-3xl font-black text-euroNavy my-1">+ 56 000 km</div>
+              <div id="kpiKmSub" class="text-[11px] font-semibold text-slate-700">Potentiel cumulé sur 2 pneus</div>
             </div>
 
-            <!-- Avoided Replacement Cost -->
-            <div class="rounded-xl border-2 border-amber-500/40 bg-amber-50/80 p-3.5">
-              <div class="text-xs font-extrabold uppercase text-amber-950">Remplacement Évité</div>
-              <div id="kpiReplacementSaved" class="text-2xl sm:text-3xl font-black text-amber-900 mt-1">330 €</div>
-              <div id="kpiReplacementSub" class="text-xs font-semibold text-amber-900 mt-1">Basé sur 550 € / pneu neuf PL</div>
+            <div class="rounded-xl border-2 border-amber-500/35 bg-amber-50/70 p-3.5 text-center">
+              <div class="text-[11px] font-extrabold uppercase text-amber-950">Remplacement Évité</div>
+              <div id="kpiReplacementSaved" class="text-2xl sm:text-3xl font-black text-amber-900 my-1">330 €</div>
+              <div id="kpiReplacementSub" class="text-[11px] font-semibold text-amber-900">Base 550 € HT / pneu neuf PL</div>
             </div>
           </div>
 
-          <!-- Total Net Client Gain Highlight Banner -->
-          <div class="bg-euroNavy text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-4 border-euroYellow">
-            <div>
-              <div class="text-xs font-extrabold uppercase tracking-wider text-euroYellow">Gain Global Estimé (Carburant + Carcasse)</div>
-              <p id="kpiFormulaSummary" class="text-xs text-slate-200 mt-0.5">Calculé sur une base annuelle de 120 000 km (consommation 35 L/100 km à 1,70 €/L HT).</p>
+          <!-- Total Gain Banner -->
+          <div class="bg-euroGreen text-white rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-md border-b-4 border-euroNavy">
+            <div class="text-center sm:text-left">
+              <div class="text-xs font-black uppercase tracking-wider text-emerald-100">Gain Global Estimé (Carburant + Carcasse)</div>
+              <div id="kpiFormulaSummary" class="text-xs text-white/90 font-medium mt-0.5">
+                Calculé sur 120 000 km/an (conso 35 L/100 km à 1,45 €/L HT).
+              </div>
             </div>
-            <div class="text-left sm:text-right shrink-0">
-              <span id="kpiTotalGain" class="text-3xl sm:text-4xl font-black text-euroYellow">+ 810 €</span>
-              <span class="block text-[11px] font-bold text-slate-300">Économie directe client</span>
+            <div class="text-center sm:text-right shrink-0">
+              <span id="kpiTotalGain" class="text-3xl sm:text-4xl font-black text-white">+ 810 €</span>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-100">Économie directe client</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 5. READY-TO-USE SALES PITCH (ARGUMENTAIRE CAP) -->
+      <!-- 4. FIELD SALES ARGUMENTAIRE (MÉTHODE CAP — On-screen helper only, excluded from PDF) -->
       <div class="bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden">
         <div class="bg-euroNavy px-4 py-3.5 flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-xs flex items-center justify-center">4</span>
-            <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide">Argumentaire CAP — Au Pied du Camion</h2>
+            <h2 class="text-white font-extrabold text-sm sm:text-base uppercase tracking-wide">Argumentaire CAP au Pied du Camion</h2>
           </div>
-          <button type="button" onclick="copyPitchToClipboard()" class="no-print bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
-            <svg class="w-4 h-4 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          <button type="button" onclick="copyPitchToClipboard()" class="bg-euroYellow hover:bg-euroYellowDark text-euroNavy font-extrabold text-xs px-3 py-1.5 rounded-lg shadow flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2" />
             </svg>
             <span id="copyBtnText">Copier</span>
           </button>
         </div>
 
-        <div class="p-4 sm:p-5 space-y-3.5">
-          <!-- Direct Spoken Hook -->
-          <div class="bg-amber-50 border-l-4 border-euroYellow p-3.5 rounded-r-xl">
+        <div class="p-4 sm:p-5 space-y-4">
+          <!-- Spoken Hook Box -->
+          <div class="bg-euroYellow/20 border-l-4 border-euroNavy rounded-r-xl p-3.5">
             <div class="text-[11px] font-black uppercase tracking-wider text-euroNavy mb-1">Phrase d'accroche à dire au Chef de Parc :</div>
             <p id="spokenHookText" class="text-sm sm:text-base font-bold text-slate-900 italic leading-relaxed">
-              « Regardez l'épaulement de votre pneu directeur : il présente une usure en dents de scie caractéristique d'un défaut de parallélisme. Sans réglage laser, ce train va perdre 30 % de ses kilomètres et vous faire surconsommer du gasoil. »
+              « On observe une usure croissante d’un bord à l’autre avec des bavures sur les arêtes (profil TNPF caractéristique d’un ripage). Sans réglage de géométrie, ce train directeur va perdre 30 % de ses kilomètres et surconsommer du gasoil. »
             </p>
           </div>
 
-          <!-- CAP Structured Breakdown -->
-          <div class="grid grid-cols-1 gap-2.5">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex gap-3 items-start">
-              <span class="px-2.5 py-1 rounded-lg bg-euroNavy text-euroYellow font-black text-xs shrink-0">C • CONSTAT</span>
-              <p id="capCaract" class="text-sm text-slate-800 font-medium"></p>
+          <!-- C.A.P. Breakdown -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <span class="inline-block bg-euroNavy text-euroYellow font-black px-2 py-0.5 rounded mb-1.5">C • CONSTAT</span>
+              <p id="capCaract" class="text-slate-700 font-medium leading-relaxed"></p>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex gap-3 items-start">
-              <span class="px-2.5 py-1 rounded-lg bg-euroNavy text-euroYellow font-black text-xs shrink-0">A • AVANTAGE</span>
-              <p id="capAvantage" class="text-sm text-slate-800 font-medium"></p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <span class="inline-block bg-euroNavy text-euroYellow font-black px-2 py-0.5 rounded mb-1.5">A • AVANTAGE</span>
+              <p id="capAvantage" class="text-slate-700 font-medium leading-relaxed"></p>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex gap-3 items-start">
-              <span class="px-2.5 py-1 rounded-lg bg-euroNavy text-euroYellow font-black text-xs shrink-0">P • PREUVE</span>
-              <p id="capPreuve" class="text-sm text-slate-800 font-medium"></p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <span class="inline-block bg-euroNavy text-euroYellow font-black px-2 py-0.5 rounded mb-1.5">P • PREUVE</span>
+              <p id="capPreuve" class="text-slate-700 font-medium leading-relaxed"></p>
             </div>
           </div>
 
-          <!-- Export / Client Summary Action Buttons -->
-          <div class="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
+          <!-- Action Buttons: Client Summary & Direct A4 PDF Print -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <button type="button" onclick="openReportModal()" class="w-full bg-euroYellow hover:bg-euroYellowDark active:scale-[0.99] text-euroNavy font-black text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-md border-2 border-euroNavy/15 flex items-center justify-center gap-2 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <span>GÉNÉRER LE RAPPORT PDF / RÉSUMÉ CLIENT</span>
+              <span>APERÇU COMPTE-RENDU</span>
             </button>
-
-            <button type="button" onclick="window.print()" class="w-full bg-euroNavy hover:bg-euroNavyLight active:scale-[0.99] text-white font-extrabold text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
+            <button type="button" onclick="printClientReport()" class="w-full bg-euroNavy hover:bg-euroNavyLight active:scale-[0.99] text-white font-extrabold text-sm sm:text-base py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 transition">
               <svg class="w-5 h-5 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
               </svg>
@@ -694,6 +692,197 @@
 
     </section>
   </main>
+
+  <!-- DEDICATED A4 SINGLE-PAGE PDF PRINT SHEET (Euromaster Branding, Watermark & Slogan, Without CAP Pitch) -->
+  <section id="printReportSheet" class="hidden relative bg-white text-slate-900 font-sans overflow-hidden">
+    <!-- Subtle Centered Background Watermark -->
+    <div class="fixed inset-0 flex items-center justify-center pointer-events-none z-0 opacity-[0.055]">
+      <div class="flex flex-col items-center">
+        <svg class="w-[340px] h-[340px] text-euroNavy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9.5" />
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 2.5v3.5M12 18v3.5M2.5 12h3.5M18 12h3.5M5.3 5.3l2.5 2.5M16.2 16.2l2.5 2.5M18.7 5.3l-2.5 2.5M7.8 16.2l-2.5 2.5" />
+        </svg>
+        <div class="text-5xl font-black tracking-widest text-euroNavy mt-2">EUROMASTER</div>
+        <div class="text-lg font-bold italic text-euroNavy mt-1">Vous êtes entre de bonnes mains</div>
+      </div>
+    </div>
+
+    <!-- Foreground Report Content -->
+    <div class="relative z-10 flex flex-col justify-between min-h-[272mm]">
+      <div class="space-y-4">
+        <!-- Official Euromaster Masthead -->
+        <div class="flex items-center justify-between border-b-4 border-euroNavy pb-3">
+          <div class="flex items-center gap-3">
+            <!-- Official Style Euromaster Logo Block -->
+            <div class="flex items-center bg-white border-2 border-euroNavy rounded-lg overflow-hidden shadow-sm">
+              <div class="bg-euroYellow px-2.5 py-2 flex items-center justify-center">
+                <svg class="w-8 h-8 text-euroNavy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+                </svg>
+              </div>
+              <div class="px-3 py-1.5 bg-euroNavy text-white">
+                <div class="font-black text-xl tracking-tight leading-none">EUROMASTER</div>
+                <div class="text-[9px] font-bold text-euroYellow uppercase tracking-widest mt-0.5">Véhicules Industriels</div>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold italic text-euroNavy">« Vous êtes entre de bonnes mains »</div>
+              <div class="text-[10px] font-semibold text-slate-500">Diagnostic Pneumatique &amp; Optimisation TCO Flotte PL</div>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div class="text-lg font-black text-euroNavy uppercase tracking-tight leading-none">COMPTE-RENDU PARC PL</div>
+            <div class="text-[10px] font-bold text-slate-600 uppercase mt-1">Euromaster — Activité VI</div>
+            <div id="printDateValue" class="text-xs font-extrabold text-euroNavy mt-0.5">07/12/2026</div>
+          </div>
+        </div>
+
+        <!-- Client / Vehicle Identification Bar -->
+        <div class="bg-euroNavy text-white rounded-xl px-4 py-2.5 grid grid-cols-3 gap-3 border-b-2 border-euroYellow">
+          <div>
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-euroYellow">Client / Transporteur</div>
+            <div id="printClientName" class="text-sm font-black truncate mt-0.5">Client Flotte / Transporteur</div>
+          </div>
+          <div>
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-euroYellow">Immatriculation</div>
+            <div id="printPlateValue" class="text-sm font-black uppercase mt-0.5">Non renseignée</div>
+          </div>
+          <div>
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-euroYellow">Position / Essieu</div>
+            <div id="printAxleValue" class="text-sm font-black truncate mt-0.5">Essieu Directeur (AV)</div>
+          </div>
+        </div>
+
+        <!-- Section 1: Photo & Technical TNPF Diagnostic -->
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2 border-b-2 border-euroNavy pb-1">
+            <span class="w-5 h-5 rounded bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center">1</span>
+            <h2 class="text-sm font-black text-euroNavy uppercase tracking-wide">Photo &amp; Constat Technique <span class="font-semibold text-slate-600">(Référentiel Officiel TNPF)</span></h2>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3.5 items-stretch">
+            <!-- Left Column: Photo with Shoulder Zone Markers -->
+            <div class="col-span-5 bg-slate-900 rounded-xl border-2 border-euroNavy overflow-hidden flex flex-col justify-between">
+              <div class="relative flex-1 min-h-[175px] flex items-center justify-center bg-slate-950">
+                <img id="printPreviewImage" src="" alt="Bande de roulement" class="w-full h-full max-h-[195px] object-contain" />
+                <div class="absolute inset-x-3 inset-y-2 border border-euroYellow/50 rounded grid grid-cols-3 pointer-events-none">
+                  <div class="border-r border-euroYellow/40"></div>
+                  <div class="border-r border-euroYellow/40"></div>
+                  <div></div>
+                </div>
+              </div>
+              <div class="bg-euroNavy text-euroYellow text-[9px] font-black uppercase tracking-wider grid grid-cols-3 text-center py-1.5 border-t border-euroYellow/40">
+                <span>Épaule Ext.</span>
+                <span>Bande Centrale</span>
+                <span>Épaule Int.</span>
+              </div>
+            </div>
+
+            <!-- Right Column: Severity, TNPF Cause, Measured Depth & Euromaster Action -->
+            <div class="col-span-7 flex flex-col justify-between space-y-2.5">
+              <div class="bg-slate-50/90 rounded-xl p-3 border border-slate-300 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="printSeverityBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-600 text-white">
+                    INTERVENTION GÉOMÉTRIE
+                  </span>
+                  <span class="text-[10px] font-bold text-slate-500">Nomenclature TNPF PL</span>
+                </div>
+                <div id="printPatternTitle" class="text-base font-black text-euroNavy leading-tight">
+                  Usure croissante d’un bord à l’autre avec bavures (TNPF)
+                </div>
+                <p id="printTechnicalCause" class="text-[11px] text-slate-700 font-medium leading-snug">
+                  Roulage en ripage provoqué par un parallélisme incorrect entre roues ou un désalignement des essieux.
+                </p>
+              </div>
+
+              <!-- Depth Gauge Row -->
+              <div class="bg-white/95 rounded-xl px-3 py-2 border border-slate-300 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase text-slate-500">Profondeur mesurée (Jauge)</div>
+                  <div id="printLegalStatus" class="text-[11px] font-bold text-emerald-700">Conforme Code de la route (R314-1)</div>
+                </div>
+                <div class="text-right">
+                  <div id="printDepthValue" class="text-2xl font-black text-euroNavy leading-none">4,8 mm</div>
+                  <div class="text-[9px] font-bold text-slate-500 mt-0.5">Seuil légal : 1,0 mm • Neuf : ~13-14 mm</div>
+                </div>
+              </div>
+
+              <!-- Euromaster Recommended Prestation Box -->
+              <div class="bg-euroYellow rounded-xl p-3 border-2 border-euroNavy">
+                <div class="text-[9px] font-black uppercase tracking-wider text-euroNavy">Préconisation Euromaster VI :</div>
+                <div id="printPrestationTitle" class="text-sm font-black text-euroNavy leading-tight mt-0.5">
+                  Géométrie Laser PL + Retournement / Permutation
+                </div>
+                <div id="printPrestationDetails" class="text-[10px] font-semibold text-slate-900 mt-1 leading-snug">
+                  Contrôle et réglage des angles en centre VI pour stopper la rippe latérale.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Financial & Mileage Gains Calculator -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between border-b-2 border-euroNavy pb-1">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-euroNavy text-euroYellow font-black text-xs flex items-center justify-center">2</span>
+              <h2 class="text-sm font-black text-euroNavy uppercase tracking-wide">Calculateur de Gains &amp; TCO Flotte</h2>
+            </div>
+            <span id="printTireScopeBadge" class="text-xs font-black text-euroNavy bg-euroYellow px-2.5 py-0.5 rounded">
+              Périmètre : 2 pneus (1 essieu)
+            </span>
+          </div>
+
+          <!-- Exploitation Base Line -->
+          <div id="printExploitationBase" class="text-[10.5px] font-bold text-slate-700 bg-slate-100/90 px-3 py-1.5 rounded-lg border border-slate-200">
+            Base d'exploitation : 120 000 km/an • Consommation : 35 L/100 km • Gazole B7 : 1,45 € HT/L • Réf. pneu PL : 550 € HT
+          </div>
+
+          <!-- 3 KPI Cards -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-xl border-2 border-emerald-600/30 bg-emerald-50/80 p-3 text-center">
+              <div class="text-[10px] font-extrabold uppercase text-emerald-900">Économie Carburant / an</div>
+              <div id="printKpiFuelSaved" class="text-2xl font-black text-emerald-700 my-0.5">+ 480 €</div>
+              <div id="printKpiFuelSub" class="text-[10px] font-semibold text-emerald-800">Soit ~280 L économisés</div>
+            </div>
+
+            <div class="rounded-xl border-2 border-euroNavy/30 bg-blue-50/80 p-3 text-center">
+              <div class="text-[10px] font-extrabold uppercase text-euroNavy">Potentiel Km Préservé</div>
+              <div id="printKpiKmGained" class="text-2xl font-black text-euroNavy my-0.5">+ 35 000 km</div>
+              <div id="printKpiKmSub" class="text-[10px] font-semibold text-slate-700">Potentiel cumulé préservé</div>
+            </div>
+
+            <div class="rounded-xl border-2 border-amber-500/40 bg-amber-50/80 p-3 text-center">
+              <div class="text-[10px] font-extrabold uppercase text-amber-950">Remplacement Évité</div>
+              <div id="printKpiReplacementSaved" class="text-2xl font-black text-amber-900 my-0.5">330 €</div>
+              <div id="printKpiReplacementSub" class="text-[10px] font-semibold text-amber-900">Base 550 € HT / pneu neuf</div>
+            </div>
+          </div>
+
+          <!-- Total Gain Banner -->
+          <div class="bg-euroGreen text-white rounded-xl px-4 py-3 flex items-center justify-between border-b-4 border-euroNavy">
+            <div>
+              <div class="text-xs font-black uppercase tracking-wider">Gain Global Estimé (Carburant + Carcasse)</div>
+              <div class="text-[10px] text-emerald-100 font-medium">Économie directe générée par la mise en conformité pneumatique</div>
+            </div>
+            <div class="text-right">
+              <span id="printKpiTotalGain" class="text-3xl font-black text-white">+ 810 € HT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Footer with Slogan -->
+      <div class="pt-3 border-t-2 border-euroNavy flex items-center justify-between text-[10px] font-bold text-euroNavy">
+        <span>EUROMASTER FRANCE • Réseau Véhicules Industriels (VI)</span>
+        <span class="italic font-extrabold">« Vous êtes entre de bonnes mains »</span>
+      </div>
+    </div>
+  </section>
 
   <!-- FOOTER -->
   <footer class="bg-euroNavyDark text-slate-300 text-xs py-4 px-4 mt-8 border-t-2 border-euroYellow no-print">
@@ -729,7 +918,7 @@
           </svg>
           <span id="copyReportBtnLabel">Copier le résumé (Email / SMS)</span>
         </button>
-        <button type="button" onclick="closeReportModal(); window.print();" class="w-full bg-euroNavy hover:bg-euroNavyLight text-white font-extrabold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition">
+        <button type="button" onclick="closeReportModal(); printClientReport();" class="w-full bg-euroNavy hover:bg-euroNavyLight text-white font-extrabold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition">
           <svg class="w-5 h-5 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
@@ -1744,6 +1933,61 @@
       }
       showToast('Compte-rendu client copié');
     }
+
+    // Populate clean single-page A4 print layout (with Euromaster watermark & slogan, without CAP pitch)
+    function populatePrintReportSheet() {
+      if (!currentDiagnostic) return;
+      const econ = getCurrentEconomics();
+      const client = (document.getElementById('clientNameInput')?.value || '').trim() || 'Client Flotte / Transporteur';
+      const plate = (document.getElementById('plateInput')?.value || '').trim().toUpperCase() || 'Non renseignée';
+      const axle = document.getElementById('axleSelect')?.value || 'Essieu Directeur (AV)';
+      const today = new Date().toLocaleDateString('fr-FR');
+
+      document.getElementById('printDateValue').textContent = today;
+      document.getElementById('printClientName').textContent = client;
+      document.getElementById('printPlateValue').textContent = plate;
+      document.getElementById('printAxleValue').textContent = axle;
+
+      // Sync photo (or fallback to current TNPF schema if no photo was taken)
+      const currentPreview = document.getElementById('previewImage')?.getAttribute('src') || '';
+      const printImg = document.getElementById('printPreviewImage');
+      if (printImg) {
+        printImg.src = currentPreview ? currentPreview : buildPresetSvgDataUri(currentDiagnostic.id || 'bavures');
+      }
+
+      // Sync TNPF diagnostic & depth
+      const printSev = document.getElementById('printSeverityBadge');
+      printSev.textContent = currentDiagnostic.severityLabel;
+      printSev.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${currentDiagnostic.severityColor}`;
+
+      document.getElementById('printPatternTitle').textContent = currentDiagnostic.patternTitle;
+      document.getElementById('printTechnicalCause').textContent = currentDiagnostic.technicalCause;
+      document.getElementById('printDepthValue').textContent = `${(currentDiagnostic.remainingDepthMm || 4.0).toFixed(1).replace('.', ',')} mm`;
+      document.getElementById('printLegalStatus').textContent = document.getElementById('legalStatusText')?.textContent || 'Conforme Code de la route (R314-1)';
+      document.getElementById('printPrestationTitle').textContent = currentDiagnostic.prestationTitle;
+      document.getElementById('printPrestationDetails').textContent = currentDiagnostic.prestationDetails;
+
+      // Sync TCO calculator metrics
+      const scopeLabel = document.getElementById('tireCountBadge')?.textContent?.trim() || '2 pneus (1 essieu)';
+      document.getElementById('printTireScopeBadge').textContent = `Périmètre : ${scopeLabel}`;
+      document.getElementById('printExploitationBase').textContent =
+        `Base d'exploitation : ${econ.annualKmPerTruck.toLocaleString('fr-FR')} km/an • Consommation : ${econ.fuelConsumptionL100.toString().replace('.', ',')} L/100 km • Gazole B7 : ${econ.fuelPriceEurPerL.toFixed(2).replace('.', ',')} € HT/L • Réf. pneu PL : ${econ.tirePriceEur} € HT`;
+
+      document.getElementById('printKpiFuelSaved').textContent = document.getElementById('kpiFuelSaved')?.textContent || '+ 0 €';
+      document.getElementById('printKpiFuelSub').textContent = document.getElementById('kpiFuelSub')?.textContent || '';
+      document.getElementById('printKpiKmGained').textContent = document.getElementById('kpiKmGained')?.textContent || '+ 0 km';
+      document.getElementById('printKpiKmSub').textContent = document.getElementById('kpiKmSub')?.textContent || '';
+      document.getElementById('printKpiReplacementSaved').textContent = document.getElementById('kpiReplacementSaved')?.textContent || '0 €';
+      document.getElementById('printKpiReplacementSub').textContent = document.getElementById('kpiReplacementSub')?.textContent || '';
+      document.getElementById('printKpiTotalGain').textContent = `${document.getElementById('kpiTotalGain')?.textContent || '+ 0 €'} HT`;
+    }
+
+    function printClientReport() {
+      populatePrintReportSheet();
+      window.print();
+    }
+
+    window.addEventListener('beforeprint', populatePrintReportSheet);
 
     // 10. Toast Notification Helper
     let toastTimeout = null;
