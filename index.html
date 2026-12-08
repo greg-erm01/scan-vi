@@ -1512,6 +1512,31 @@
         }
       }
 
+      // Dernier recours Samsung/Android : réouverture du flux avec contrainte torch directe
+      if (!applied && nextState) {
+        try {
+          const currentId = rearCameraDeviceIds[currentRearDeviceIndex];
+          const videoConstraints = currentId
+            ? { deviceId: { exact: currentId }, width: { ideal: 1280 }, height: { ideal: 960 }, advanced: [{ torch: true }] }
+            : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 }, advanced: [{ torch: true }] };
+          const forcedStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+          const forcedTrack = forcedStream.getVideoTracks()[0];
+          const ok = await tryApplyTorchOnTrack(forcedTrack, true);
+          if (ok) {
+            activeCameraStream.getTracks().forEach(t => t.stop());
+            activeCameraStream = forcedStream;
+            const videoEl = document.getElementById('cameraVideoFeed');
+            if (videoEl) {
+              videoEl.srcObject = forcedStream;
+              try { await videoEl.play(); } catch (e) {}
+            }
+            applied = true;
+          } else {
+            forcedStream.getTracks().forEach(t => t.stop());
+          }
+        } catch (e) {}
+      }
+
       if (applied) {
         isFlashEnabled = nextState;
         if (flashBtn && flashLabel) {
@@ -1525,47 +1550,6 @@
         }
       } else {
         showToast('Activez la lampe torche dans le volet rapide du téléphone si Chrome la bloque');
-      }
-    }
-
-    async function toggleCameraFlash() {
-      if (!activeCameraStream) return;
-      const videoTrack = activeCameraStream.getVideoTracks()[0];
-      if (!videoTrack || typeof videoTrack.applyConstraints !== 'function') {
-        showToast('Flash LED non pilotable sur ce navigateur');
-        return;
-      }
-
-      const flashBtn = document.getElementById('toggleFlashBtn');
-      const flashLabel = document.getElementById('toggleFlashLabel');
-      const nextState = !isFlashEnabled;
-      let applied = false;
-
-      try {
-        await videoTrack.applyConstraints({ advanced: [{ torch: nextState }] });
-        applied = true;
-      } catch (e1) {
-        try {
-          await videoTrack.applyConstraints({ torch: nextState });
-          applied = true;
-        } catch (e2) {
-          applied = false;
-        }
-      }
-
-      if (applied) {
-        isFlashEnabled = nextState;
-        if (flashBtn && flashLabel) {
-          if (isFlashEnabled) {
-            flashBtn.className = 'text-xs font-extrabold bg-euroYellow text-euroNavy border border-euroYellow px-2.5 py-1 rounded-lg flex items-center gap-1 shadow transition';
-            flashLabel.textContent = 'Flash : ON';
-          } else {
-            flashBtn.className = 'text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition';
-            flashLabel.textContent = 'Flash : OFF';
-          }
-        }
-      } else {
-        showToast('Flash bloqué par le navigateur — Utilisez l’éclairage rapide Android');
       }
     }
 
