@@ -1533,6 +1533,11 @@
           try { dedicatedTorchStream.getTracks().forEach(t => t.stop()); } catch (e) {}
           dedicatedTorchStream = null;
         }
+        // Si le flux principal avait été ouvert avec torch forcé, réinitialiser la contrainte
+        const mainTrack = activeCameraStream.getVideoTracks()[0];
+        if (mainTrack) {
+          await tryApplyTorchOnTrack(mainTrack, false);
+        }
         isFlashEnabled = false;
         updateTorchButtonUI(false);
         showToast('Lampe torche désactivée');
@@ -1542,36 +1547,70 @@
       let videoTrack = activeCameraStream.getVideoTracks()[0];
       let applied = await tryApplyTorchOnTrack(videoTrack, true);
 
-      // Si le capteur vidéo actif ne pilote pas la LED, tester tous les autres capteurs arrière
+      // Sur Samsung / Android, il faut souvent rouvrir le flux vidéo directement sur le capteur arrière
+      // en incluant la contrainte torch: true dès l'appel getUserMedia()
       if (!applied && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
         try {
           const devices = await navigator.mediaDevices.enumerateDevices();
           const allBacks = devices
             .filter(d => d.kind === 'videoinput' && d.deviceId && !/front|avant|selfie|user/i.test(d.label || ''))
+            .sort((a, b) => {
+              const a0 = /camera2\s*0|back\s*0|main/i.test(a.label || '') ? -1 : 0;
+              const b0 = /camera2\s*0|back\s*0|main/i.test(b.label || '') ? -1 : 0;
+              return a0 - b0;
+            })
             .map(d => d.deviceId);
+
           const candidateIds = allBacks.length ? allBacks : rearCameraDeviceIds;
+          const videoEl = document.getElementById('cameraVideoFeed');
 
           for (let i = 0; i < candidateIds.length; i++) {
             const devId = candidateIds[i];
             try {
-              const altStream = await navigator.mediaDevices.getUserMedia({
-                video: { deviceId: { exact: devId }, width: { ideal: 640 }, height: { ideal: 480 } },
+              // Libérer temporairement le flux actuel pour que le pilote caméra Android débloque la LED
+              if (activeCameraStream) {
+                activeCameraStream.getTracks().forEach(t => t.stop());
+                activeCameraStream = null;
+              }
+
+              const newStream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                  deviceId: { exact: devId },
+                  width: { ideal: 1280 },
+                  height: { ideal: 960 },
+                  torch: true,
+                  advanced: [{ torch: true }]
+                },
                 audio: false
               });
-              const altTrack = altStream.getVideoTracks()[0];
-              const ok = await tryApplyTorchOnTrack(altTrack, true);
-              if (ok) {
-                // Conserver ce flux en tant que pilote dédié de la lampe torche si la bascule vidéo est refusée
-                if (dedicatedTorchStream) {
-                  try { dedicatedTorchStream.getTracks().forEach(t => t.stop()); } catch (e) {}
-                }
-                dedicatedTorchStream = altStream;
+
+              activeCameraStream = newStream;
+              if (videoEl) {
+                videoEl.srcObject = newStream;
+                try { await videoEl.play(); } catch (e) {}
+              }
+
+              const newTrack = newStream.getVideoTracks()[0];
+              const ok = await tryApplyTorchOnTrack(newTrack, true);
+              const settings = typeof newTrack.getSettings === 'function' ? newTrack.getSettings() : {};
+              if (ok || settings.torch === true) {
                 applied = true;
                 break;
-              } else {
-                altStream.getTracks().forEach(t => t.stop());
               }
             } catch (e) {}
+          }
+
+          // Restaurer un flux caméra arrière standard si aucun capteur n'a accepté la torche
+          if (!activeCameraStream) {
+            const fallbackStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+              audio: false
+            });
+            activeCameraStream = fallbackStream;
+            if (videoEl) {
+              videoEl.srcObject = fallbackStream;
+              try { await videoEl.play(); } catch (e) {}
+            }
           }
         } catch (e) {}
       }
@@ -1584,7 +1623,7 @@
       } else {
         isFlashEnabled = false;
         updateTorchButtonUI(false);
-        showToast('Torche bloquée par le navigateur sur cet appareil');
+        showToast('Torche non autorisée par Chrome sur ce capteur');
       }
     }
 
