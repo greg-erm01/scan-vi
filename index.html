@@ -354,14 +354,22 @@
 
         <!-- IN-APP LIVE CAMERA VIEWFINDER (Zero page reload / zero Xiaomi RAM crash) -->
         <div id="inAppCameraBox" class="hidden rounded-2xl overflow-hidden border-2 border-euroNavy bg-slate-950 shadow-lg">
-          <div class="bg-euroNavy px-3.5 py-2 flex items-center justify-between text-white">
+          <div class="bg-euroNavy px-3.5 py-2 flex items-center justify-between gap-2 text-white">
             <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
               Caméra Terrain Directe
             </span>
-            <button type="button" onclick="closeInAppCamera()" class="text-xs font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">
-              Fermer
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="toggleFlashBtn" onclick="toggleCameraFlash()" class="hidden text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition">
+                <svg class="w-3.5 h-3.5 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span id="toggleFlashLabel">Flash : OFF</span>
+              </button>
+              <button type="button" onclick="closeInAppCamera()" class="text-xs font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">
+                Fermer
+              </button>
+            </div>
           </div>
           <div class="relative aspect-[4/3] bg-black flex items-center justify-center overflow-hidden">
             <video id="cameraVideoFeed" autoplay playsinline muted class="w-full h-full object-cover"></video>
@@ -1096,19 +1104,26 @@
     let deferredInstallPrompt = null;
     let currentObjectUrl = null;
     let activeCameraStream = null;
+    let isFlashEnabled = false;
 
     // Initialize Lock Screen, PWA Icons, Dynamic Web Manifest, Install Prompt, Live Fuel Average & Default TNPF Diagnostic on load
     window.addEventListener('DOMContentLoaded', () => {
       initAccessLock();
       initPwaManifestAndIcons();
       checkStandaloneMode();
-      // Restore draft state if Android/MIUI reloaded the tab after opening the camera
       restoreFieldDraft();
-      // Fetch real-time national average Gazole (B7) price in France at app launch
+      if (!currentDiagnostic) {
+        selectPreset('bavures');
+      }
       fetchLiveFrenchDieselAverage();
     });
 
-    // Save/Restore field inputs in both localStorage & sessionStorage to survive mobile camera tab reloads
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    // Save & restore form inputs across camera or tab switches
     function saveFieldDraft() {
       try {
         const draft = {
@@ -1117,61 +1132,52 @@
           axle: document.getElementById('axleSelect')?.value || 'Essieu Directeur (AV)',
           profileId: currentDiagnostic?.id || 'bavures',
           depthMm: currentDiagnostic?.remainingDepthMm || 4.8,
-          tireCount: document.getElementById('tireCountSlider')?.value || 2,
-          annualKm: document.getElementById('paramAnnualKm')?.value || 120000,
-          fuelConso: document.getElementById('paramFuelConso')?.value || 35
+          tireCount: document.getElementById('tireCountSlider')?.value || '2',
+          annualKm: document.getElementById('paramAnnualKm')?.value || '120000',
+          fuelConso: document.getElementById('paramFuelConso')?.value || '35'
         };
-        const serialized = JSON.stringify(draft);
-        sessionStorage.setItem(STORAGE_KEY_DRAFT, serialized);
-        localStorage.setItem(STORAGE_KEY_DRAFT, serialized);
+        sessionStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draft));
       } catch (e) {}
     }
 
     function restoreFieldDraft() {
-      let restored = false;
       try {
-        const raw = sessionStorage.getItem(STORAGE_KEY_DRAFT) || localStorage.getItem(STORAGE_KEY_DRAFT);
-        if (raw) {
-          const draft = JSON.parse(raw);
-          if (draft.clientName) document.getElementById('clientNameInput').value = draft.clientName;
-          if (draft.plate) document.getElementById('plateInput').value = draft.plate;
-          if (draft.axle) document.getElementById('axleSelect').value = draft.axle;
-          if (draft.tireCount) document.getElementById('tireCountSlider').value = draft.tireCount;
-          if (draft.annualKm) document.getElementById('paramAnnualKm').value = draft.annualKm;
-          if (draft.fuelConso) document.getElementById('paramFuelConso').value = draft.fuelConso;
-
-          const baseProfile = DIAGNOSTIC_PROFILES[draft.profileId] || DIAGNOSTIC_PROFILES.bavures;
-          const profileCopy = { ...baseProfile };
-          if (draft.depthMm) profileCopy.remainingDepthMm = Number(draft.depthMm);
-          renderDiagnosticCard(profileCopy);
-          restored = true;
+        const raw = sessionStorage.getItem(STORAGE_KEY_DRAFT);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        if (draft.clientName) document.getElementById('clientNameInput').value = draft.clientName;
+        if (draft.plate) document.getElementById('plateInput').value = draft.plate;
+        if (draft.axle) document.getElementById('axleSelect').value = draft.axle;
+        if (draft.tireCount) document.getElementById('tireCountSlider').value = draft.tireCount;
+        if (draft.annualKm) document.getElementById('paramAnnualKm').value = draft.annualKm;
+        if (draft.fuelConso) document.getElementById('paramFuelConso').value = draft.fuelConso;
+        if (draft.profileId && DIAGNOSTIC_PROFILES[draft.profileId]) {
+          const restored = { ...DIAGNOSTIC_PROFILES[draft.profileId] };
+          if (draft.depthMm) restored.remainingDepthMm = parseFloat(draft.depthMm);
+          renderDiagnosticCard(restored);
         }
       } catch (e) {}
-
-      if (!restored) {
-        renderDiagnosticCard({ ...DIAGNOSTIC_PROFILES.bavures });
-      }
     }
 
-    // In-App Live Camera (Prevents Android/Xiaomi from killing the browser tab when launching external camera)
+    // In-App Live Camera (getUserMedia) with hardware LED flash support & native fallback
     async function openInAppCamera() {
+      closeInAppCamera();
       saveFieldDraft();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         fallbackNativeCamera();
         return;
       }
-
       try {
-        closeInAppCamera();
         const stream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: 'environment' },
             width: { ideal: 1280 },
-            height: { ideal: 720 }
+            height: { ideal: 960 }
           },
           audio: false
         });
         activeCameraStream = stream;
+        isFlashEnabled = false;
         const videoEl = document.getElementById('cameraVideoFeed');
         const camBox = document.getElementById('inAppCameraBox');
         if (videoEl && camBox) {
@@ -1179,13 +1185,61 @@
           camBox.classList.remove('hidden');
           camBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
+
+        // Detect hardware LED torch support on rear camera
+        const flashBtn = document.getElementById('toggleFlashBtn');
+        const flashLabel = document.getElementById('toggleFlashLabel');
+        if (flashBtn && flashLabel) {
+          flashBtn.classList.add('hidden');
+          flashBtn.className = 'hidden text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition';
+          flashLabel.textContent = 'Flash : OFF';
+
+          const videoTrack = stream.getVideoTracks()[0];
+          if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
+            const caps = videoTrack.getCapabilities();
+            if (caps && caps.torch) {
+              flashBtn.classList.remove('hidden');
+            }
+          }
+        }
       } catch (err) {
         // Fallback to native file camera if permission denied or unsupported
         fallbackNativeCamera();
       }
     }
 
+    async function toggleCameraFlash() {
+      if (!activeCameraStream) return;
+      const videoTrack = activeCameraStream.getVideoTracks()[0];
+      if (!videoTrack || typeof videoTrack.applyConstraints !== 'function') return;
+
+      const flashBtn = document.getElementById('toggleFlashBtn');
+      const flashLabel = document.getElementById('toggleFlashLabel');
+      const nextState = !isFlashEnabled;
+
+      try {
+        await videoTrack.applyConstraints({
+          advanced: [{ torch: nextState }]
+        });
+        isFlashEnabled = nextState;
+        if (flashBtn && flashLabel) {
+          if (isFlashEnabled) {
+            flashBtn.className = 'text-xs font-extrabold bg-euroYellow text-euroNavy border border-euroYellow px-2.5 py-1 rounded-lg flex items-center gap-1 shadow transition';
+            flashLabel.textContent = 'Flash : ON';
+          } else {
+            flashBtn.className = 'text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition';
+            flashLabel.textContent = 'Flash : OFF';
+          }
+        }
+      } catch (err) {
+        showToast('Flash non disponible sur ce capteur');
+      }
+    }
+
     function closeInAppCamera() {
+      isFlashEnabled = false;
+      const flashBtn = document.getElementById('toggleFlashBtn');
+      if (flashBtn) flashBtn.classList.add('hidden');
       if (activeCameraStream) {
         try {
           activeCameraStream.getTracks().forEach(track => track.stop());
