@@ -1061,186 +1061,179 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION & STOCKAGE SÉCURISÉ
+    // CONSTANTES MÉTIER, RÉFÉRENTIEL TNPF & ÉTAT GLOBAL
     // =========================================================================
-    const ACCESS_CODE = 'CT ERM';
-    const STORAGE_KEY_AUTH = 'euromaster_scan_vi_unlocked_v2';
-    const STORAGE_KEY_DRAFT = 'euromaster_scan_vi_draft_v2';
-    const REF_NEW_TIRE_PRICE_HT = 550;
+    const ACCESS_CODE_EXPECTED = 'CT ERM';
+    const STORAGE_UNLOCK_KEY = 'euromaster_scan_vi_unlocked_v1';
+    const STORAGE_DRAFT_KEY = 'euromaster_scan_vi_draft_v1';
+
     const DEFAULT_ANNUAL_KM = 120000;
     const DEFAULT_FUEL_CONSO = 35;
+    const REF_NEW_TIRE_PRICE_HT = 550;
 
-    let liveDieselPriceHt = 1.45;
     let liveDieselPriceTtc = 1.74;
+    let liveDieselPriceHt = 1.45;
+    let currentProfileKey = 'bavures';
+    let activeScopePresetId = 'essieuAV';
+    let customScopeLabel = 'Essieu AV (2 pneus)';
     let activeCameraStream = null;
     let isFlashEnabled = false;
-    let customScopeLabel = 'Essieu AV (2 pneus)';
-    let activeScopePresetId = 'essieuAV';
 
-    function safeStorageGet(key) {
+    const TNPF_PROFILES = {
+      bavures: {
+        title: 'Usure croissante d’un bord à l’autre avec bavures (TNPF)',
+        severity: 'INTERVENTION GÉOMÉTRIE',
+        severityClass: 'bg-red-600 text-white',
+        defaultDepthMm: 4.8,
+        fuelSavingPct: 0.025,
+        kmSavedPerTire: 28000,
+        carcassSavingRatio: 0.30,
+        cause: 'Roulage en ripage provoqué par un parallélisme incorrect entre roues (excès de pincement ou d’ouverture) ou un désalignement des essieux.',
+        prestation: 'Géométrie Laser PL + Retournement / Permutation',
+        prestationDetails: 'Réglage du parallélisme et de l’alignement des essieux selon les spécifications constructeur en centre VI (45 min).',
+        capHook: '« Votre pneu s’use en biseau avec des bavures sur les pavés : il rippe latéralement à chaque tour de roue. Sans réglage géométrie, vous perdez jusqu’à 30 % de potentiel kilométrique. »',
+        capC: 'Contrôle et réglage géométrie laser multi-essieux en centre VI spécialisé avec contrôle de parallélisme et alignement.',
+        capA: 'Stoppe immédiatement l’usure asymétrique, préserve la carcasse pour un futur recreusage/rechapage et améliore la tenue de cap.',
+        capP: 'Un défaut de parallélisme supérieur à 2 mm/m détruit un train directeur neuf en moins de 25 000 km.'
+      },
+      ronde: {
+        title: 'Usure « ronde » prononcée sur les deux épaules (TNPF)',
+        severity: 'ALERTE PRESSION / CHARGE',
+        severityClass: 'bg-red-600 text-white',
+        defaultDepthMm: 5.2,
+        fuelSavingPct: 0.032,
+        kmSavedPerTire: 32000,
+        carcassSavingRatio: 0.35,
+        cause: 'Sous-gonflage chronique ou surcharge sur l’essieu entraînant un écrasement excessif des flancs et une surchauffe des épaules.',
+        prestation: 'Mise à pression abaque + Contrôle valves & étanchéité',
+        prestationDetails: 'Ajustement précis des pressions à froid selon la charge réelle par essieu, contrôle des obus, bouchons métalliques et jumelages.',
+        capHook: '« La bande de roulement s’use sur les deux épaules : la carcasse s’écrase, chauffe et freine l’ensemble. À −1,5 bar, vous perdez jusqu’à 25 % de kilomètres et surconsommez du gasoil. »',
+        capC: 'Contrôle complet des pressions à froid, étanchéité des valves et visite de parc préventive par nos techniciens VI.',
+        capA: 'Réduit la résistance au roulement, supprime l’échauffement anormal des nappes sommet et prévient le risque d’éclatement sur route.',
+        capP: 'Un sous-gonflage de 20 % génère +2 % à +4 % de surconsommation de carburant et −25 % de rendement kilométrique (données TNPF).'
+      },
+      creux: {
+        title: 'Usure en creux ou prononcée au centre (TNPF)',
+        severity: 'AJUSTEMENT PRESSION',
+        severityClass: 'bg-amber-600 text-white',
+        defaultDepthMm: 5.5,
+        fuelSavingPct: 0.012,
+        kmSavedPerTire: 22000,
+        carcassSavingRatio: 0.25,
+        cause: 'Surgonflage ou pression inadaptée à une exploitation fréquente à vide / faible charge, concentrant l’effort sur le sommet central.',
+        prestation: 'Ajustement Pression Charge / Usage + Équilibrage PL',
+        prestationDetails: 'Recalcul de la pression optimale selon la répartition réelle des charges de la tournée et vérification de la portée au sol.',
+        capHook: '« La gomme disparaît au centre alors que les épaules restent hautes : la surface de contact au sol est réduite, ce qui dégrade votre freinage sur sol mouillé. »',
+        capC: 'Paramétrage des pressions selon les abaques manufacturiers et la charge réelle par essieu.',
+        capA: 'Rétablit une empreinte au sol homogène, améliore l’adhérence au freinage et égalise la vitesse d’usure sur toute la largeur.',
+        capP: 'Une pression ajustée au plus juste permet de récupérer +15 % à +20 % de rendement kilométrique sur les essieux porteurs.'
+      },
+      dents_de_scie: {
+        title: 'Usure en dents de scie / facettes (TNPF)',
+        severity: 'CONTRÔLE TRAIN ROULANT',
+        severityClass: 'bg-amber-600 text-white',
+        defaultDepthMm: 4.5,
+        fuelSavingPct: 0.018,
+        kmSavedPerTire: 24000,
+        carcassSavingRatio: 0.25,
+        cause: 'Effet des couples moteur/freineur, écart de diamètre sur jumelage (> 5 mm) ou jeu mécanique dans les organes de suspension/direction.',
+        prestation: 'Permutation / Appairage jumelage + Contrôle jeux',
+        prestationDetails: 'Inversion du sens de rotation, appairage rigoureux des diamètres sur essieu jumelé et contrôle des amortisseurs/rotules.',
+        capHook: '« Les pavés de gomme s’usent en escalier : le pneu travaille par à-coups ou subit un écart de diamètre sur le jumelage. Une permutation ciblée permet de sauver la fin de vie du train. »',
+        capC: 'Permutation croisée ou retournement sur jante, appairage au compas de jumelage et contrôle mécanique du train roulant.',
+        capA: 'Lisse l’usure en facettes, supprime les vibrations en cabine et équilibre la charge entre roues jumelées.',
+        capP: 'Un écart de diamètre de 6 mm sur un jumelage force le pneu le plus grand à supporter jusqu’à 65 % de la charge de l’essieu.'
+      },
+      rail_rib: {
+        title: 'Usure dite « rail » / effondrement d’un rib (TNPF)',
+        severity: 'SUIVI PRÉVENTIF VI',
+        severityClass: 'bg-blue-700 text-white',
+        defaultDepthMm: 5.0,
+        fuelSavingPct: 0.015,
+        kmSavedPerTire: 20000,
+        carcassSavingRatio: 0.20,
+        cause: 'Usure localisée en sillon longitudinal fréquente sur essieux directeurs ou porteurs en usage longue distance autoroutier.',
+        prestation: 'Permutation d’essieu + Contrôle pression & géométrie',
+        prestationDetails: 'Transfert des pneumatiques vers un essieu porteur ou remorque et vérification de l’angle de carrossage/parallélisme.',
+        capHook: '« On observe un creusement en rail le long de la nervure : phénomène classique sur longue distance autoroutière qui, s’il n’est pas permuté à temps, condamne prématurément le pneu. »',
+        capC: 'Permutation stratégique entre essieux et contrôle des angles de train en centre Euromaster VI.',
+        capA: 'Prolonge la durée de vie de l’enveloppe en modifiant sa contrainte de roulage et sécurise la carcasse pour le rechapage.',
+        capP: 'La permutation préventive à mi-vie augmente le rendement kilométrique global d’un train directeur de +15 % à +20 %.'
+      },
+      recreusage: {
+        title: 'Usure régulière à 3–4 mm — Éligible Recreusage (Regroovable)',
+        severity: 'OPPORTUNITÉ RECREUSAGE',
+        severityClass: 'bg-emerald-600 text-white',
+        defaultDepthMm: 3.5,
+        fuelSavingPct: 0.028,
+        kmSavedPerTire: 30000,
+        carcassSavingRatio: 0.35,
+        cause: 'Usure homogène atteignant le seuil optimal de 3 à 4 mm : la sous-couche de gomme prévue par le manufacturier est prête à être recreusée.',
+        prestation: 'Recreusage Atelier Mobile sur Parc (30 min / essieu)',
+        prestationDetails: 'Approfondissement calibré de 3 à 4 mm des sculptures selon le schéma manufacturier, sur votre parking pendant la coupure.',
+        capHook: '« Vos pneus sont à 3,5 mm avec une usure parfaitement régulière : c’est le moment exact pour recreuser sur votre parc et gagner +25 % de kilomètres à moindre coût. »',
+        capC: 'Intervention sur parc via Atelier Mobile Euromaster pendant l’arrêt chauffeur, sans immobiliser le véhicule.',
+        capA: 'Ajoute jusqu’à +30 000 km de potentiel tout en roulant sur la phase où la résistance au roulement et la conso gasoil sont les plus faibles.',
+        capP: 'Le recreusage procure +20 % à +25 % de potentiel kilométrique supplémentaire et réduit la consommation de carburant de ~2,5 %.'
+      }
+    };
+
+    // =========================================================================
+    // CONTRÔLE D'ACCÈS TERRAIN (CODE : CT ERM) & BROUILLON LOCAL
+    // =========================================================================
+    function safeStorageGet(store, key) {
       try {
-        return localStorage.getItem(key) || sessionStorage.getItem(key);
+        return store ? store.getItem(key) : null;
       } catch (e) {
         return null;
       }
     }
 
-    function safeStorageSet(key, val) {
+    function safeStorageSet(store, key, val) {
       try {
-        localStorage.setItem(key, val);
-      } catch (e) {}
-      try {
-        sessionStorage.setItem(key, val);
+        if (store) store.setItem(key, val);
       } catch (e) {}
     }
 
-    function safeStorageRemove(key) {
+    function safeStorageRemove(store, key) {
       try {
-        localStorage.removeItem(key);
-      } catch (e) {}
-      try {
-        sessionStorage.removeItem(key);
+        if (store) store.removeItem(key);
       } catch (e) {}
     }
 
-    // =========================================================================
-    // BASE TECHNIQUE OFFICIELLE TNPF PL
-    // =========================================================================
-    const TNPF_PROFILES = {
-      bavures: {
-        title: "Usure croissante d’un bord à l’autre avec bavures (TNPF)",
-        cause: "Roulage en ripage provoqué par un parallélisme incorrect entre roues (excès de pincement ou d’ouverture) ou un désalignement des essieux.",
-        defaultDepthMm: 4.8,
-        severity: "INTERVENTION GÉOMÉTRIE",
-        severityClass: "bg-red-600 text-white",
-        prestation: "Géométrie Laser PL + Retournement / Permutation",
-        prestationDetails: "Réglage du parallélisme et de l’alignement des essieux selon les spécifications constructeur en centre VI (45 min).",
-        fuelSavingPct: 0.015,
-        kmSavedPerTire: 28000,
-        carcassSavingRatio: 0.30,
-        capHook: "« Votre pneu s’use en biseau avec des bavures sur les pavés : il rippe latéralement à chaque tour de roue. Sans réglage géométrie, vous perdez jusqu’à 30 % de potentiel kilométrique. »",
-        capC: "Contrôle et réglage géométrie laser multi-essieux en centre VI spécialisé avec contrôle de parallélisme et alignement.",
-        capA: "Stoppe immédiatement l’usure asymétrique, préserve la carcasse pour un futur recreusage/rechapage et améliore la tenue de cap.",
-        capP: "Un défaut de parallélisme supérieur à 2 mm/m détruit un train directeur neuf en moins de 25 000 km."
-      },
-      ronde: {
-        title: "Usure « ronde » des deux épaules (TNPF)",
-        cause: "Usure plus prononcée sur les deux épaules qu’au centre due à un roulage à pression insuffisante (fuite, valve, rallonge de gonflage) et/ou une surcharge.",
-        defaultDepthMm: 5.2,
-        severity: "RISQUE SÉPARATION / ÉCLATEMENT",
-        severityClass: "bg-red-600 text-white",
-        prestation: "Recherche fuite + Mise à pression + Contrôle Valves",
-        prestationDetails: "Vérification de l’étanchéité (valves, rallonges, obus), contrôle de la charge à l’essieu et ajustement de la pression à froid.",
-        fuelSavingPct: 0.030,
-        kmSavedPerTire: 24000,
-        carcassSavingRatio: 0.25,
-        capHook: "« Vos deux épaules sont nettement plus usées que le centre : c’est l’usure “ronde” typique d’un sous-gonflage. À −1,5 bar, la carcasse chauffe de +18 °C avec un risque d’éclatement et +3 % de gasoil consommé. »",
-        capC: "Visite de parc avec contrôle manométrique calibré à froid, vérification des extensions de valves et ajustement selon la charge.",
-        capA: "Évite la séparation des nappes sommet et l’éclatement sur autoroute tout en abaissant la consommation de carburant.",
-        capP: "Selon les données TNPF et manufacturiers, −20 % de pression entraîne −25 % de rendement kilométrique et jusqu’à 1 000 € de surcoût gasoil/an."
-      },
-      creux: {
-        title: "Usure en creux ou au centre de la bande (TNPF)",
-        cause: "Usure plus rapide au centre de la bande de roulement liée à une pression de gonflage excessive par rapport à la charge réellement transportée.",
-        defaultDepthMm: 5.6,
-        severity: "AJUSTEMENT PRESSION / CHARGE",
-        severityClass: "bg-amber-600 text-white",
-        prestation: "Ajustement Pression selon Abaque Charge",
-        prestationDetails: "Mesure des charges par essieu et recalibrage de la pression à froid selon les tableaux officiels manufacturiers.",
-        fuelSavingPct: 0.008,
-        kmSavedPerTire: 18000,
-        carcassSavingRatio: 0.20,
-        capHook: "« Votre pneu s’use au centre : la pression est trop élevée par rapport à la charge réelle. L’empreinte au sol est réduite, ce qui dégrade le freinage sur sol mouillé. »",
-        capC: "Optimisation des pressions par essieu d’après les abaques charge/pression manufacturiers lors de notre passage sur parc.",
-        capA: "Restaure une surface de contact optimale au sol, améliore l’adhérence au freinage et régularise l’usure jusqu’au témoin.",
-        capP: "Un surgonflage de +1,5 bar réduit l’empreinte au sol d’environ 15 % et accélère l’usure centrale de 20 %."
-      },
-      dents_de_scie: {
-        title: "Usure en dents de scie des pains de gomme (TNPF)",
-        cause: "Usure en escalier causée par l’action des couples moteur/freineur, un défaut d’amortisseur ou un écart de diamètre/pression en montage jumelé.",
-        defaultDepthMm: 4.5,
-        severity: "PERMUTATION / APPAIRAGE",
-        severityClass: "bg-amber-600 text-white",
-        prestation: "Permutation + Appairage Jumelage PL",
-        prestationDetails: "Inversion du sens de rotation / permutation entre essieux et contrôle d’appairage des pneus jumelés (tolérance max 5 mm).",
-        fuelSavingPct: 0.012,
-        kmSavedPerTire: 20000,
-        carcassSavingRatio: 0.22,
-        capHook: "« Vos pavés de gomme sont usés en dents de scie : le pneu travaille en arrachement au freinage ou en jumelage inégal. Une permutation ciblée permet de lisser la bande de roulement. »",
-        capC: "Permutation et appairage des enveloppes jumelées en atelier mobile sur votre parking pendant la coupure chauffeur.",
-        capA: "Élimine les vibrations, prolonge la durée de vie de la sculpture restante et protège les roulements de moyeu.",
-        capP: "Un écart de diamètre supérieur à 5 mm entre deux pneus jumelés provoque un traînement permanent sur la route."
-      },
-      rail_rib: {
-        title: "Usure dite « rail » ou effondrement d’un rib (TNPF)",
-        cause: "Usure prononcée en sillon circonférentiel fréquente sur les essieux porteurs (remorques/directeurs) effectuant de longs trajets autoroutiers à vitesse stabilisée.",
-        defaultDepthMm: 4.2,
-        severity: "SURVEILLANCE & PERMUTATION",
-        severityClass: "bg-blue-700 text-white",
-        prestation: "Permutation d’Essieu / Retournement sur Jante",
-        prestationDetails: "Permutation des pneus vers un essieu moteur ou retournement sur jante pour répartir les contraintes latérales.",
-        fuelSavingPct: 0.010,
-        kmSavedPerTire: 19000,
-        carcassSavingRatio: 0.22,
-        capHook: "« On observe une usure dite “rail” sur cette nervure : c’est un phénomène connu sur les longs parcours autoroutiers. En permutant ce pneu maintenant, on récupère son plein potentiel kilométrique. »",
-        capC: "Suivi préventif de parc avec permutation programmée des essieux porteurs et contrôle de pression à froid.",
-        capA: "Évite la mise au rebut prématurée d’un pneu alors que les autres nervures disposent encore de gomme utile.",
-        capP: "La permutation préventive à mi-vie augmente le rendement kilométrique global d’un train routier de 15 % à 20 %."
-      },
-      recreusage: {
-        title: "Usure régulière à 3,5 mm — Éligible Recreusage (TNPF)",
-        cause: "Usure normale et homogène approchant le seuil optimal de recreusage (3 à 4 mm) sur une carcasse Poids Lourd marquée REGROOVABLE.",
-        defaultDepthMm: 3.5,
-        severity: "OPPORTUNITÉ RECREUSAGE",
-        severityClass: "bg-emerald-700 text-white",
-        prestation: "Recreusage Certifié PL (+3 à 4 mm)",
-        prestationDetails: "Approfondissement contrôlé de 3 à 4 mm dans la sous-couche de gomme prévue par le manufacturier avant rechapage.",
-        fuelSavingPct: 0.025,
-        kmSavedPerTire: 30000,
-        carcassSavingRatio: 0.35,
-        capHook: "« Vos pneus sont à 3,5 mm avec une carcasse saine et regroovable : c’est le moment exact pour recreuser. Vous gagnez jusqu’à +25 % de kilomètres supplémentaires à moindre coût avant le rechapage. »",
-        capC: "Opération de recreusage réalisée par un technicien habilité Euromaster (en centre ou en atelier mobile sur votre parc).",
-        capA: "Prolonge la 1re vie du pneu au moment où sa résistance au roulement est la plus basse et préserve l’intégrité de la carcasse.",
-        capP: "Selon le TNPF, le recreusage apporte +20 % à +25 % de kilomètres (jusqu’à +30 000 km) et réduit la consommation de carburant."
+    function initAccessLock() {
+      const lockScreen = document.getElementById('accessLockScreen');
+      if (!lockScreen) return;
+
+      const isUnlockedLocal = safeStorageGet(window.localStorage, STORAGE_UNLOCK_KEY) === '1';
+      const isUnlockedSession = safeStorageGet(window.sessionStorage, STORAGE_UNLOCK_KEY) === '1';
+
+      if (isUnlockedLocal || isUnlockedSession) {
+        lockScreen.classList.add('hidden');
+      } else {
+        lockScreen.classList.remove('hidden');
       }
-    };
+    }
 
-    let currentProfileKey = 'bavures';
-
-    // =========================================================================
-    // DÉVERROUILLAGE & SESSION
-    // =========================================================================
     function handleUnlockSubmit(event) {
       if (event) event.preventDefault();
-      const inputEl = document.getElementById('accessPasswordInput');
+      const input = document.getElementById('accessPasswordInput');
       const errorBox = document.getElementById('lockErrorBox');
       const lockCard = document.getElementById('lockCard');
       const lockScreen = document.getElementById('accessLockScreen');
-      const rememberCheckbox = document.getElementById('rememberDeviceCheckbox');
+      const rememberBox = document.getElementById('rememberDeviceCheckbox');
 
-      const rawValue = (inputEl ? inputEl.value : '').trim().toUpperCase().replace(/\s+/g, ' ');
+      if (!input) return;
+      const entered = (input.value || '').trim().replace(/\s+/g, ' ').toUpperCase();
 
-      if (rawValue === ACCESS_CODE) {
-        if (rememberCheckbox && rememberCheckbox.checked) {
-          safeStorageSet(STORAGE_KEY_AUTH, 'true');
-        } else {
-          safeStorageRemove(STORAGE_KEY_AUTH);
+      if (entered === ACCESS_CODE_EXPECTED) {
+        if (errorBox) errorBox.classList.add('hidden');
+        safeStorageSet(window.sessionStorage, STORAGE_UNLOCK_KEY, '1');
+        if (rememberBox && rememberBox.checked) {
+          safeStorageSet(window.localStorage, STORAGE_UNLOCK_KEY, '1');
         }
-
-        if (errorBox) {
-          errorBox.classList.add('hidden');
-          errorBox.classList.remove('flex');
-        }
-        if (lockScreen) {
-          lockScreen.style.display = 'none';
-          lockScreen.classList.add('hidden');
-          lockScreen.classList.remove('flex');
-        }
-        if (inputEl) {
-          inputEl.value = '';
-          inputEl.blur();
-        }
-        showToast('Accès Euromaster Scan VI déverrouillé');
+        if (lockScreen) lockScreen.classList.add('hidden');
+        showToast('Accès autorisé — Bienvenue sur Euromaster Scan VI');
       } else {
         if (errorBox) {
           errorBox.classList.remove('hidden');
@@ -1251,10 +1244,8 @@
           void lockCard.offsetWidth;
           lockCard.classList.add('animate-shakeBox');
         }
-        if (inputEl) {
-          inputEl.focus();
-          inputEl.select();
-        }
+        input.focus();
+        input.select();
       }
     }
 
@@ -1267,88 +1258,56 @@
     }
 
     function togglePasswordVisibility() {
-      const inputEl = document.getElementById('accessPasswordInput');
+      const input = document.getElementById('accessPasswordInput');
       const eyeOpen = document.getElementById('eyeOpenIcon');
       const eyeClosed = document.getElementById('eyeClosedIcon');
-      if (!inputEl) return;
+      if (!input) return;
 
-      if (inputEl.type === 'password') {
-        inputEl.type = 'text';
+      if (input.type === 'password') {
+        input.type = 'text';
         if (eyeOpen) eyeOpen.classList.add('hidden');
         if (eyeClosed) eyeClosed.classList.remove('hidden');
       } else {
-        inputEl.type = 'password';
+        input.type = 'password';
         if (eyeOpen) eyeOpen.classList.remove('hidden');
         if (eyeClosed) eyeClosed.classList.add('hidden');
       }
     }
 
     function lockApplication() {
-      safeStorageRemove(STORAGE_KEY_AUTH);
+      closeInAppCamera();
+      safeStorageRemove(window.localStorage, STORAGE_UNLOCK_KEY);
+      safeStorageRemove(window.sessionStorage, STORAGE_UNLOCK_KEY);
+      const input = document.getElementById('accessPasswordInput');
+      if (input) input.value = '';
+      clearLockError();
       const lockScreen = document.getElementById('accessLockScreen');
-      const inputEl = document.getElementById('accessPasswordInput');
-      if (lockScreen) {
-        lockScreen.style.display = 'flex';
-        lockScreen.classList.remove('hidden');
-        lockScreen.classList.add('flex');
-      }
-      if (inputEl) {
-        inputEl.value = '';
-        setTimeout(() => inputEl.focus(), 80);
-      }
-      showToast('Application verrouillée');
+      if (lockScreen) lockScreen.classList.remove('hidden');
     }
 
-    function initAccessLock() {
-      const lockScreen = document.getElementById('accessLockScreen');
-      const inputEl = document.getElementById('accessPasswordInput');
-      const isEmbeddedPreview = window.self !== window.top;
-      const isAlreadyUnlocked = safeStorageGet(STORAGE_KEY_AUTH) === 'true' || isEmbeddedPreview;
-
-      if (isAlreadyUnlocked) {
-        if (lockScreen) {
-          lockScreen.style.display = 'none';
-          lockScreen.classList.add('hidden');
-          lockScreen.classList.remove('flex');
-        }
-      } else {
-        if (lockScreen) {
-          lockScreen.style.display = 'flex';
-          lockScreen.classList.remove('hidden');
-          lockScreen.classList.add('flex');
-        }
-        if (inputEl) {
-          setTimeout(() => inputEl.focus(), 120);
-        }
-      }
-    }
-
-    // =========================================================================
-    // SAUVEGARDE / RESTAURATION DU BROUILLON TERRAIN
-    // =========================================================================
     function saveFieldDraft() {
       try {
         const draft = {
-          client: document.getElementById('clientNameInput')?.value || '',
+          clientName: document.getElementById('clientNameInput')?.value || '',
           plate: document.getElementById('plateInput')?.value || '',
           axle: document.getElementById('axleSelect')?.value || 'Essieu Directeur (AV)',
-          profile: currentProfileKey,
-          depth: document.getElementById('depthMmSlider')?.value || '4.8',
+          profileKey: currentProfileKey,
+          depthMm: document.getElementById('depthMmSlider')?.value || '4.8',
           tireCount: document.getElementById('tireCountSlider')?.value || '2',
-          scopeLabel: customScopeLabel,
-          scopePresetId: activeScopePresetId
+          scopePresetId: activeScopePresetId,
+          scopeLabel: customScopeLabel
         };
-        safeStorageSet(STORAGE_KEY_DRAFT, JSON.stringify(draft));
+        safeStorageSet(window.sessionStorage, STORAGE_DRAFT_KEY, JSON.stringify(draft));
       } catch (e) {}
     }
 
     function restoreFieldDraft() {
       try {
-        const raw = safeStorageGet(STORAGE_KEY_DRAFT);
+        const raw = safeStorageGet(window.sessionStorage, STORAGE_DRAFT_KEY);
         if (!raw) return;
         const draft = JSON.parse(raw);
-        if (draft.client && document.getElementById('clientNameInput')) {
-          document.getElementById('clientNameInput').value = draft.client;
+        if (draft.clientName && document.getElementById('clientNameInput')) {
+          document.getElementById('clientNameInput').value = draft.clientName;
         }
         if (draft.plate && document.getElementById('plateInput')) {
           document.getElementById('plateInput').value = draft.plate;
@@ -1356,31 +1315,66 @@
         if (draft.axle && document.getElementById('axleSelect')) {
           document.getElementById('axleSelect').value = draft.axle;
         }
-        if (draft.profile && TNPF_PROFILES[draft.profile]) {
-          currentProfileKey = draft.profile;
+        if (draft.profileKey && TNPF_PROFILES[draft.profileKey]) {
+          currentProfileKey = draft.profileKey;
+        }
+        if (draft.depthMm && document.getElementById('depthMmSlider')) {
+          document.getElementById('depthMmSlider').value = draft.depthMm;
         }
         if (draft.tireCount && document.getElementById('tireCountSlider')) {
           document.getElementById('tireCountSlider').value = draft.tireCount;
         }
-        if (draft.scopeLabel) {
-          customScopeLabel = draft.scopeLabel;
-        }
         if (draft.scopePresetId !== undefined) {
           activeScopePresetId = draft.scopePresetId;
+        }
+        if (draft.scopeLabel) {
+          customScopeLabel = draft.scopeLabel;
         }
       } catch (e) {}
     }
 
     // =========================================================================
-    // CAMÉRA INTÉGRÉE EN DIRECT (AVEC SÉLECTION CAPTEUR FLASH LED)
+    // CAMÉRA INTÉGRÉE EN DIRECT (AVEC SÉLECTION CAPTEUR FLASH LED & IMAGECAPTURE)
     // =========================================================================
     let rearCameraDeviceIds = [];
     let currentRearDeviceIndex = 0;
 
+    async function checkTrackTorchSupport(videoTrack) {
+      if (!videoTrack) return false;
+      try {
+        if (typeof videoTrack.getCapabilities === 'function') {
+          const caps = videoTrack.getCapabilities();
+          if (caps && caps.torch) return true;
+        }
+      } catch (e) {}
+      try {
+        if (typeof window.ImageCapture === 'function') {
+          const ic = new ImageCapture(videoTrack);
+          const photoCaps = await ic.getPhotoCapabilities();
+          if (photoCaps && Array.isArray(photoCaps.fillLightMode) && photoCaps.fillLightMode.includes('torch')) {
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
     async function tryApplyTorchOnTrack(videoTrack, state) {
       if (!videoTrack || typeof videoTrack.applyConstraints !== 'function') return false;
+      // Initialisation ImageCapture pour réveiller le contrôle matériel flash sous Chrome Android
+      try {
+        if (typeof window.ImageCapture === 'function') {
+          const ic = new ImageCapture(videoTrack);
+          await ic.getPhotoCapabilities();
+        }
+      } catch (e) {}
+
       try {
         await videoTrack.applyConstraints({ advanced: [{ torch: state }] });
+        const settings = typeof videoTrack.getSettings === 'function' ? videoTrack.getSettings() : {};
+        if (settings && typeof settings.torch === 'boolean') {
+          return settings.torch === state;
+        }
         return true;
       } catch (e1) {
         try {
@@ -1410,21 +1404,26 @@
         let currentTrack = stream.getVideoTracks()[0];
         rearCameraDeviceIds = [];
 
-        // Lister tous les capteurs arrière disponibles sur le téléphone (Samsung / Xiaomi)
+        // Ré-énumération après permission pour obtenir les vrais libellés matériels (camera2 0, facing back...)
         if (navigator.mediaDevices.enumerateDevices) {
           try {
             const devices = await navigator.mediaDevices.enumerateDevices();
             const videoInputs = devices.filter(d => d.kind === 'videoinput' && d.deviceId);
             const backInputs = videoInputs.filter(d => !/front|avant|selfie|user/i.test(d.label || ''));
+            // Prioriser le capteur principal arrière (camera2 0 / wide principal) en tête de liste
+            backInputs.sort((a, b) => {
+              const aMain = /camera2\s*0|back\s*0|main/i.test(a.label || '') ? -1 : 0;
+              const bMain = /camera2\s*0|back\s*0|main/i.test(b.label || '') ? -1 : 0;
+              return aMain - bMain;
+            });
             rearCameraDeviceIds = (backInputs.length ? backInputs : videoInputs).map(d => d.deviceId);
 
             const activeId = currentTrack?.getSettings()?.deviceId;
             const idx = rearCameraDeviceIds.indexOf(activeId);
             currentRearDeviceIndex = idx >= 0 ? idx : 0;
 
-            // Vérifier si le capteur actif possède la torche, sinon chercher le capteur arrière principal avec torche
-            const caps = typeof currentTrack?.getCapabilities === 'function' ? currentTrack.getCapabilities() : null;
-            if (!caps || !caps.torch) {
+            const hasTorch = await checkTrackTorchSupport(currentTrack);
+            if (!hasTorch) {
               for (let i = 0; i < rearCameraDeviceIds.length; i++) {
                 const candidateId = rearCameraDeviceIds[i];
                 if (candidateId === activeId) continue;
@@ -1434,8 +1433,8 @@
                     audio: false
                   });
                   const testTrack = testStream.getVideoTracks()[0];
-                  const testCaps = typeof testTrack?.getCapabilities === 'function' ? testTrack.getCapabilities() : null;
-                  if (testCaps && testCaps.torch) {
+                  const candidateHasTorch = await checkTrackTorchSupport(testTrack);
+                  if (candidateHasTorch) {
                     stream.getTracks().forEach(t => t.stop());
                     stream = testStream;
                     currentTrack = testTrack;
@@ -1483,7 +1482,7 @@
       let videoTrack = activeCameraStream.getVideoTracks()[0];
       let applied = await tryApplyTorchOnTrack(videoTrack, nextState);
 
-      // Si l'allumage échoue sur cet objectif (ex: grand-angle Samsung), basculer automatiquement sur un autre objectif arrière
+      // Si l'objectif actif ne pilote pas la lampe torche, tester séquentiellement tous les autres capteurs arrière
       if (!applied && nextState && rearCameraDeviceIds.length > 1) {
         for (let i = 0; i < rearCameraDeviceIds.length; i++) {
           if (i === currentRearDeviceIndex) continue;
@@ -1512,13 +1511,13 @@
         }
       }
 
-      // Dernier recours Samsung/Android : réouverture du flux avec contrainte torch directe
+      // Dernier recours : réouverture directe avec contrainte torch dans getUserMedia
       if (!applied && nextState) {
         try {
           const currentId = rearCameraDeviceIds[currentRearDeviceIndex];
           const videoConstraints = currentId
             ? { deviceId: { exact: currentId }, width: { ideal: 1280 }, height: { ideal: 960 }, advanced: [{ torch: true }] }
-            : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 }, advanced: [{ torch: true }] };
+            : { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 }, advanced: [{ torch: true }] };
           const forcedStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
           const forcedTrack = forcedStream.getVideoTracks()[0];
           const ok = await tryApplyTorchOnTrack(forcedTrack, true);
