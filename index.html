@@ -341,34 +341,34 @@
             </svg>
             <span>PRENDRE UNE PHOTO</span>
           </button>
-          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
 
-          <label for="uploadInput" class="cursor-pointer flex items-center justify-center gap-3 bg-euroNavy hover:bg-euroNavyLight active:scale-[0.99] text-white font-extrabold text-base py-4 px-4 rounded-2xl shadow-md transition select-none">
-            <svg class="w-6 h-6 text-euroYellow shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <label for="galleryInput" class="cursor-pointer flex items-center justify-center gap-3 bg-euroNavy hover:bg-euroNavyLight active:scale-[0.99] text-white font-extrabold text-base py-4 px-4 rounded-2xl shadow-md transition select-none">
+            <svg class="w-6 h-6 shrink-0 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
             <span>IMPORTER UNE IMAGE</span>
           </label>
-          <input id="uploadInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
         </div>
 
-        <!-- IN-APP LIVE CAMERA VIEWFINDER (Zero page reload / zero Xiaomi RAM crash) -->
+        <!-- Hidden Native File Inputs -->
+        <input id="cameraInput" type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event)" class="hidden" />
+        <input id="galleryInput" type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden" />
+
+        <!-- In-App Live Camera Viewfinder (Stays inside app memory, zero Android reload) -->
         <div id="inAppCameraBox" class="hidden rounded-2xl overflow-hidden border-2 border-euroNavy bg-slate-950 shadow-lg">
-          <div class="bg-euroNavy px-3.5 py-2 flex items-center justify-between gap-2 text-white">
-            <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
+          <div class="bg-euroNavy px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
               Caméra Terrain Directe
             </span>
             <div class="flex items-center gap-2">
-              <button type="button" id="toggleFlashBtn" onclick="toggleCameraFlash()" class="hidden text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition">
-                <svg class="w-3.5 h-3.5 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <button type="button" id="toggleFlashBtn" onclick="toggleCameraFlash()" class="text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition">
+                <svg class="w-3.5 h-3.5 text-euroYellow" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
                 <span id="toggleFlashLabel">Flash : OFF</span>
               </button>
-              <button type="button" onclick="closeInAppCamera()" class="text-xs font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">
-                Fermer
-              </button>
+              <button type="button" onclick="closeInAppCamera()" class="text-xs font-bold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg">Fermer</button>
             </div>
           </div>
           <div class="relative aspect-[4/3] bg-black flex items-center justify-center overflow-hidden">
@@ -607,18 +607,38 @@
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold uppercase text-slate-700">Périmètre concerné (Pneus / Véhicules) :</span>
               <span id="tireCountBadge" class="bg-euroNavy text-euroYellow font-black text-xs sm:text-sm px-3 py-1 rounded-lg">
-                2 pneus (1 essieu)
+                Essieu AV (2 pneus)
               </span>
             </div>
 
-            <input id="tireCountSlider" type="range" min="1" max="60" step="1" value="2" oninput="updateCalculator()" class="euro-slider" />
+            <input id="tireCountSlider" type="range" min="1" max="60" step="1" value="2" oninput="handleTireSliderInput()" onchange="handleTireSliderInput()" class="euro-slider" />
 
             <!-- Quick Fleet Presets -->
-            <div class="grid grid-cols-4 gap-2 pt-1">
-              <button type="button" onclick="setTireCount(1)" class="py-1.5 px-2 rounded-lg bg-white hover:bg-euroNavy hover:text-white border border-slate-300 text-xs font-extrabold text-euroNavy transition">1 pneu</button>
-              <button type="button" onclick="setTireCount(2)" class="py-1.5 px-2 rounded-lg bg-white hover:bg-euroNavy hover:text-white border border-slate-300 text-xs font-extrabold text-euroNavy transition">1 essieu (2)</button>
-              <button type="button" onclick="setTireCount(6)" class="py-1.5 px-2 rounded-lg bg-white hover:bg-euroNavy hover:text-white border border-slate-300 text-xs font-extrabold text-euroNavy transition">1 tracteur (6)</button>
-              <button type="button" onclick="setTireCount(12)" class="py-1.5 px-2 rounded-lg bg-white hover:bg-euroNavy hover:text-white border border-slate-300 text-xs font-extrabold text-euroNavy transition">40T (12)</button>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+              <button type="button" id="scopeBtn-pneu1" onclick="selectScopePreset('pneu1', 1, '1 pneu')" class="scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-white hover:border-euroNavy border-2 border-slate-200 text-xs font-extrabold text-euroNavy transition">
+                <span>1 pneu</span>
+                <span class="scope-pill w-6 h-6 rounded-lg bg-slate-100 text-euroNavy font-black text-[11px] flex items-center justify-center">1</span>
+              </button>
+              <button type="button" id="scopeBtn-essieuAV" onclick="selectScopePreset('essieuAV', 2, 'Essieu AV (2 pneus)')" class="scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-euroNavy border-2 border-euroNavy text-xs font-extrabold text-white shadow-sm transition">
+                <span>Essieu AV</span>
+                <span class="scope-pill w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-[11px] flex items-center justify-center">2</span>
+              </button>
+              <button type="button" id="scopeBtn-essieuAR" onclick="selectScopePreset('essieuAR', 4, 'Essieu AR (4 pneus)')" class="scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-white hover:border-euroNavy border-2 border-slate-200 text-xs font-extrabold text-euroNavy transition">
+                <span>Essieu AR</span>
+                <span class="scope-pill w-6 h-6 rounded-lg bg-slate-100 text-euroNavy font-black text-[11px] flex items-center justify-center">4</span>
+              </button>
+              <button type="button" id="scopeBtn-tracteur6" onclick="selectScopePreset('tracteur6', 6, 'Tracteur / Porteur (6 pneus)')" class="scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-white hover:border-euroNavy border-2 border-slate-200 text-xs font-extrabold text-euroNavy transition">
+                <span>Tracteur / Porteur</span>
+                <span class="scope-pill w-6 h-6 rounded-lg bg-slate-100 text-euroNavy font-black text-[11px] flex items-center justify-center">6</span>
+              </button>
+              <button type="button" id="scopeBtn-sr4" onclick="selectScopePreset('sr4', 4, 'S/R Remorque (4 pneus)')" class="scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-white hover:border-euroNavy border-2 border-slate-200 text-xs font-extrabold text-euroNavy transition">
+                <span>S/R Remorque</span>
+                <span class="scope-pill w-6 h-6 rounded-lg bg-slate-100 text-euroNavy font-black text-[11px] flex items-center justify-center">4</span>
+              </button>
+              <button type="button" id="scopeBtn-sr6" onclick="selectScopePreset('sr6', 6, 'S/R Remorque (6 pneus)')" class="scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-white hover:border-euroNavy border-2 border-slate-200 text-xs font-extrabold text-euroNavy transition">
+                <span>S/R Remorque</span>
+                <span class="scope-pill w-6 h-6 rounded-lg bg-slate-100 text-euroNavy font-black text-[11px] flex items-center justify-center">6</span>
+              </button>
             </div>
           </div>
 
@@ -1101,6 +1121,8 @@
     const STORAGE_KEY_AUTH = 'euromaster_scan_vi_unlocked_v1';
     const STORAGE_KEY_DRAFT = 'euromaster_scan_vi_draft_v1';
     let currentDiagnostic = null;
+    let selectedScopeId = 'essieu_av';
+    let selectedScopeLabel = 'Essieu AV (2)';
     let deferredInstallPrompt = null;
     let currentObjectUrl = null;
     let activeCameraStream = null;
@@ -1177,28 +1199,21 @@
           audio: false
         });
         activeCameraStream = stream;
-        isFlashEnabled = false;
-        const videoEl = document.getElementById('cameraVideoFeed');
-        const camBox = document.getElementById('inAppCameraBox');
-        if (videoEl && camBox) {
-          videoEl.srcObject = stream;
-          camBox.classList.remove('hidden');
-          camBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        // Detect hardware LED torch support on rear camera
+        // Always display the flash toggle button when the camera opens and verify torch support
         const flashBtn = document.getElementById('toggleFlashBtn');
         const flashLabel = document.getElementById('toggleFlashLabel');
         if (flashBtn && flashLabel) {
-          flashBtn.classList.add('hidden');
-          flashBtn.className = 'hidden text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition';
+          flashBtn.classList.remove('hidden');
+          flashBtn.className = 'text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition';
           flashLabel.textContent = 'Flash : OFF';
 
           const videoTrack = stream.getVideoTracks()[0];
           if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
             const caps = videoTrack.getCapabilities();
-            if (caps && caps.torch) {
-              flashBtn.classList.remove('hidden');
+            if (!caps || !caps.torch) {
+              flashBtn.setAttribute('data-torch-unsupported', 'true');
+            } else {
+              flashBtn.removeAttribute('data-torch-unsupported');
             }
           }
         }
@@ -1211,7 +1226,10 @@
     async function toggleCameraFlash() {
       if (!activeCameraStream) return;
       const videoTrack = activeCameraStream.getVideoTracks()[0];
-      if (!videoTrack || typeof videoTrack.applyConstraints !== 'function') return;
+      if (!videoTrack || typeof videoTrack.applyConstraints !== 'function') {
+        showToast('Flash LED non pilotable sur ce navigateur');
+        return;
+      }
 
       const flashBtn = document.getElementById('toggleFlashBtn');
       const flashLabel = document.getElementById('toggleFlashLabel');
@@ -1232,14 +1250,18 @@
           }
         }
       } catch (err) {
-        showToast('Flash non disponible sur ce capteur');
+        showToast('Flash LED non disponible sur ce capteur');
       }
     }
 
     function closeInAppCamera() {
       isFlashEnabled = false;
       const flashBtn = document.getElementById('toggleFlashBtn');
-      if (flashBtn) flashBtn.classList.add('hidden');
+      const flashLabel = document.getElementById('toggleFlashLabel');
+      if (flashBtn) {
+        flashBtn.className = 'text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 px-2.5 py-1 rounded-lg flex items-center gap-1 transition';
+      }
+      if (flashLabel) flashLabel.textContent = 'Flash : OFF';
       if (activeCameraStream) {
         try {
           activeCameraStream.getTracks().forEach(track => track.stop());
@@ -1999,9 +2021,42 @@
     }
 
     // 8. Interactive Financial & Mileage Gains Calculator
-    function setTireCount(count) {
+    let activeScopePresetId = 'essieuAV';
+    let activeScopePresetLabel = 'Essieu AV (2 pneus)';
+
+    function updateScopeButtonsUi(selectedId) {
+      document.querySelectorAll('.scope-preset-btn').forEach(btn => {
+        const pill = btn.querySelector('.scope-pill');
+        if (btn.id === `scopeBtn-${selectedId}`) {
+          btn.className = 'scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-euroNavy border-2 border-euroNavy text-xs font-extrabold text-white shadow-sm transition';
+          if (pill) pill.className = 'scope-pill w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-[11px] flex items-center justify-center';
+        } else {
+          btn.className = 'scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-white hover:border-euroNavy border-2 border-slate-200 text-xs font-extrabold text-euroNavy transition';
+          if (pill) pill.className = 'scope-pill w-6 h-6 rounded-lg bg-slate-100 text-euroNavy font-black text-[11px] flex items-center justify-center';
+        }
+      });
+    }
+
+    function selectScopePreset(presetId, count, label) {
+      activeScopePresetId = presetId;
+      activeScopePresetLabel = label;
       const slider = document.getElementById('tireCountSlider');
-      slider.value = count;
+      if (slider) slider.value = count;
+      updateScopeButtonsUi(presetId);
+      updateCalculator();
+    }
+
+    function handleTireSliderInput() {
+      activeScopePresetId = null;
+      activeScopePresetLabel = null;
+      updateScopeButtonsUi(null);
+      updateCalculator();
+    }
+
+    function setTireCount(count) {
+      handleTireSliderInput();
+      const slider = document.getElementById('tireCountSlider');
+      if (slider) slider.value = count;
       updateCalculator();
     }
 
@@ -2012,17 +2067,19 @@
       const tireCount = parseInt(document.getElementById('tireCountSlider').value, 10) || 1;
       const badge = document.getElementById('tireCountBadge');
 
-      // Human-friendly fleet/axle label
+      // Display either the active preset label or the live slider tire count
       let contextLabel = '';
-      if (tireCount === 1) contextLabel = '1 pneu';
-      else if (tireCount === 2) contextLabel = '2 pneus (1 essieu)';
-      else if (tireCount === 6) contextLabel = '6 pneus (1 tracteur)';
-      else if (tireCount === 12) contextLabel = '12 pneus (1 ensemble 40T)';
-      else {
+      if (activeScopePresetLabel) {
+        contextLabel = activeScopePresetLabel;
+      } else if (tireCount === 1) {
+        contextLabel = '1 pneu';
+      } else if (tireCount < 12) {
+        contextLabel = `${tireCount} pneus`;
+      } else {
         const trucks = (tireCount / 12).toFixed(1).replace('.0', '');
         contextLabel = `${tireCount} pneus (~${trucks} ensemble${trucks > 1 ? 's' : ''})`;
       }
-      badge.textContent = contextLabel;
+      if (badge) badge.textContent = contextLabel;
 
       // Annual fuel consumption per truck based on user-configured parameters
       const annualLitersPerTruck = (econ.annualKmPerTruck / 100) * econ.fuelConsumptionL100;
