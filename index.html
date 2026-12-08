@@ -1318,6 +1318,7 @@
     let rearCameraDeviceIds = [];
     let currentRearDeviceIndex = 0;
     let torchKeepAliveTimer = null;
+    let dedicatedTorchStream = null;
 
     function updateTorchButtonUI(active) {
       const flashBtn = document.getElementById('toggleFlashBtn');
@@ -1332,19 +1333,31 @@
       }
     }
 
+    function getActiveTorchTrack() {
+      if (dedicatedTorchStream) {
+        const t = dedicatedTorchStream.getVideoTracks()[0];
+        if (t && t.readyState === 'live') return t;
+      }
+      if (activeCameraStream) {
+        const t = activeCameraStream.getVideoTracks()[0];
+        if (t && t.readyState === 'live') return t;
+      }
+      return null;
+    }
+
     function startTorchKeepAlive() {
       stopTorchKeepAlive();
       torchKeepAliveTimer = setInterval(async () => {
-        if (!isFlashEnabled || !activeCameraStream) return;
-        const track = activeCameraStream.getVideoTracks()[0];
-        if (!track || track.readyState !== 'live') return;
+        if (!isFlashEnabled) return;
+        const track = getActiveTorchTrack();
+        if (!track) return;
         try {
           const settings = typeof track.getSettings === 'function' ? track.getSettings() : {};
           if (settings && settings.torch === false) {
             await tryApplyTorchOnTrack(track, true);
           }
         } catch (e) {}
-      }, 1500);
+      }, 1200);
     }
 
     function stopTorchKeepAlive() {
@@ -1383,21 +1396,25 @@
         }
       } catch (e) {}
 
+      // 1. Syntaxe direct constraint (Chrome Android récent)
+      try {
+        await videoTrack.applyConstraints({ torch: state });
+        const settings = typeof videoTrack.getSettings === 'function' ? videoTrack.getSettings() : {};
+        if (!settings || typeof settings.torch !== 'boolean' || settings.torch === state) {
+          return true;
+        }
+      } catch (e1) {}
+
+      // 2. Syntaxe advanced constraint (ImageCapture / WebRTC standard)
       try {
         await videoTrack.applyConstraints({ advanced: [{ torch: state }] });
         const settings = typeof videoTrack.getSettings === 'function' ? videoTrack.getSettings() : {};
-        if (settings && typeof settings.torch === 'boolean') {
-          return settings.torch === state;
-        }
-        return true;
-      } catch (e1) {
-        try {
-          await videoTrack.applyConstraints({ torch: state });
+        if (!settings || typeof settings.torch !== 'boolean' || settings.torch === state) {
           return true;
-        } catch (e2) {
-          return false;
         }
-      }
+      } catch (e2) {}
+
+      return false;
     }
 
     async function openInAppCamera() {
@@ -1411,8 +1428,23 @@
       }
 
       try {
+        // 1. Énumérer en amont si possible pour cibler directement camera2 0 (capteur principal arrière)
+        let preferredBackId = null;
+        if (navigator.mediaDevices.enumerateDevices) {
+          try {
+            const preDevices = await navigator.mediaDevices.enumerateDevices();
+            const preBacks = preDevices.filter(d => d.kind === 'videoinput' && d.deviceId && !/front|avant|selfie|user/i.test(d.label || ''));
+            const mainBack = preBacks.find(d => /camera2\s*0|back\s*0|facing\s*back/i.test(d.label || ''));
+            if (mainBack) preferredBackId = mainBack.deviceId;
+          } catch (e) {}
+        }
+
+        const initialVideoConstraint = preferredBackId
+          ? { deviceId: { exact: preferredBackId }, width: { ideal: 1280 }, height: { ideal: 960 } }
+          : { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } };
+
         let stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          video: initialVideoConstraint,
           audio: false
         });
 
@@ -1473,7 +1505,6 @@
           camBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
-        // Réactiver automatiquement la torche en continu si elle était déjà allumée
         if (keepTorchWanted) {
           const ok = await tryApplyTorchOnTrack(currentTrack, true);
           isFlashEnabled = ok;
@@ -1494,8 +1525,14 @@
 
       if (!nextState) {
         stopTorchKeepAlive();
-        const videoTrack = activeCameraStream.getVideoTracks()[0];
-        await tryApplyTorchOnTrack(videoTrack, false);
+        const activeTrack = getActiveTorchTrack();
+        if (activeTrack) {
+          await tryApplyTorchOnTrack(activeTrack, false);
+        }
+        if (dedicatedTorchStream) {
+          try { dedicatedTorchStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+          dedicatedTorchStream = null;
+        }
         isFlashEnabled = false;
         updateTorchButtonUI(false);
         showToast('Lampe torche désactivée');
@@ -1505,56 +1542,36 @@
       let videoTrack = activeCameraStream.getVideoTracks()[0];
       let applied = await tryApplyTorchOnTrack(videoTrack, true);
 
-      // Si l'objectif actif ne pilote pas la lampe torche, tester les autres capteurs arrière
-      if (!applied && rearCameraDeviceIds.length > 1) {
-        for (let i = 0; i < rearCameraDeviceIds.length; i++) {
-          if (i === currentRearDeviceIndex) continue;
-          try {
-            const altStream = await navigator.mediaDevices.getUserMedia({
-              video: { deviceId: { exact: rearCameraDeviceIds[i] }, width: { ideal: 1280 }, height: { ideal: 960 } },
-              audio: false
-            });
-            const altTrack = altStream.getVideoTracks()[0];
-            const ok = await tryApplyTorchOnTrack(altTrack, true);
-            if (ok) {
-              activeCameraStream.getTracks().forEach(t => t.stop());
-              activeCameraStream = altStream;
-              currentRearDeviceIndex = i;
-              const videoEl = document.getElementById('cameraVideoFeed');
-              if (videoEl) {
-                videoEl.srcObject = altStream;
-                try { await videoEl.play(); } catch (e) {}
-              }
-              applied = true;
-              break;
-            } else {
-              altStream.getTracks().forEach(t => t.stop());
-            }
-          } catch (e) {}
-        }
-      }
-
-      // Dernier recours : réouverture directe avec contrainte torch intégrée
-      if (!applied) {
+      // Si le capteur vidéo actif ne pilote pas la LED, tester tous les autres capteurs arrière
+      if (!applied && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
         try {
-          const currentId = rearCameraDeviceIds[currentRearDeviceIndex];
-          const videoConstraints = currentId
-            ? { deviceId: { exact: currentId }, width: { ideal: 1280 }, height: { ideal: 960 }, advanced: [{ torch: true }] }
-            : { facingMode: { exact: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 }, advanced: [{ torch: true }] };
-          const forcedStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
-          const forcedTrack = forcedStream.getVideoTracks()[0];
-          const ok = await tryApplyTorchOnTrack(forcedTrack, true);
-          if (ok) {
-            activeCameraStream.getTracks().forEach(t => t.stop());
-            activeCameraStream = forcedStream;
-            const videoEl = document.getElementById('cameraVideoFeed');
-            if (videoEl) {
-              videoEl.srcObject = forcedStream;
-              try { await videoEl.play(); } catch (e) {}
-            }
-            applied = true;
-          } else {
-            forcedStream.getTracks().forEach(t => t.stop());
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const allBacks = devices
+            .filter(d => d.kind === 'videoinput' && d.deviceId && !/front|avant|selfie|user/i.test(d.label || ''))
+            .map(d => d.deviceId);
+          const candidateIds = allBacks.length ? allBacks : rearCameraDeviceIds;
+
+          for (let i = 0; i < candidateIds.length; i++) {
+            const devId = candidateIds[i];
+            try {
+              const altStream = await navigator.mediaDevices.getUserMedia({
+                video: { deviceId: { exact: devId }, width: { ideal: 640 }, height: { ideal: 480 } },
+                audio: false
+              });
+              const altTrack = altStream.getVideoTracks()[0];
+              const ok = await tryApplyTorchOnTrack(altTrack, true);
+              if (ok) {
+                // Conserver ce flux en tant que pilote dédié de la lampe torche si la bascule vidéo est refusée
+                if (dedicatedTorchStream) {
+                  try { dedicatedTorchStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+                }
+                dedicatedTorchStream = altStream;
+                applied = true;
+                break;
+              } else {
+                altStream.getTracks().forEach(t => t.stop());
+              }
+            } catch (e) {}
           }
         } catch (e) {}
       }
@@ -1563,11 +1580,11 @@
         isFlashEnabled = true;
         updateTorchButtonUI(true);
         startTorchKeepAlive();
-        showToast('Lampe torche activée en continu');
+        showToast('Lampe torche activée');
       } else {
         isFlashEnabled = false;
         updateTorchButtonUI(false);
-        showToast('Chrome bloque la LED : activez la torche dans le menu rapide Android');
+        showToast('Torche bloquée par le navigateur sur cet appareil');
       }
     }
 
@@ -1577,8 +1594,18 @@
         isFlashEnabled = false;
         updateTorchButtonUI(false);
       }
+      if (dedicatedTorchStream) {
+        try {
+          const t = dedicatedTorchStream.getVideoTracks()[0];
+          if (t) tryApplyTorchOnTrack(t, false);
+          dedicatedTorchStream.getTracks().forEach(track => track.stop());
+        } catch (e) {}
+        dedicatedTorchStream = null;
+      }
       if (activeCameraStream) {
         try {
+          const t = activeCameraStream.getVideoTracks()[0];
+          if (t) tryApplyTorchOnTrack(t, false);
           activeCameraStream.getTracks().forEach(track => track.stop());
         } catch (e) {}
         activeCameraStream = null;
