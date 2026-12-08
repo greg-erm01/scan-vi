@@ -1286,12 +1286,13 @@
           customScopeLabel: customScopeLabel
         };
         safeStorageSet(sessionStorage, STORAGE_DRAFT_KEY, JSON.stringify(draft));
+        safeStorageSet(localStorage, STORAGE_DRAFT_KEY, JSON.stringify(draft));
       } catch (e) {}
     }
 
     function restoreFieldDraft() {
       try {
-        const raw = safeStorageGet(sessionStorage, STORAGE_DRAFT_KEY);
+        const raw = safeStorageGet(sessionStorage, STORAGE_DRAFT_KEY) || safeStorageGet(localStorage, STORAGE_DRAFT_KEY);
         if (!raw) return;
         const draft = JSON.parse(raw);
         if (draft.clientName && document.getElementById('clientNameInput')) {
@@ -1314,6 +1315,21 @@
         }
         if (draft.customScopeLabel) {
           customScopeLabel = draft.customScopeLabel;
+        }
+      } catch (e) {}
+    }
+
+    function savePhotoDraft(dataUrl) {
+      try {
+        safeStorageSet(sessionStorage, 'euromaster_scan_vi_photo_v1', dataUrl);
+      } catch (e) {}
+    }
+
+    function restorePhotoDraft() {
+      try {
+        const savedPhoto = safeStorageGet(sessionStorage, 'euromaster_scan_vi_photo_v1');
+        if (savedPhoto && savedPhoto.startsWith('data:image/')) {
+          applyCapturedPhotoToReport(savedPhoto, 'Photo Pneu Terrain', true);
         }
       } catch (e) {}
     }
@@ -1866,6 +1882,68 @@
     // =========================================================================
     // DIAGNOSTIC & PROFONDEUR JAUGE
     // =========================================================================
+    function formatNumberFr(val) {
+      return Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function highlightScopeButton(presetId) {
+      document.querySelectorAll('.scope-preset-btn').forEach(btn => {
+        const pill = btn.querySelector('.scope-pill');
+        if (presetId && btn.id === 'scopeBtn-' + presetId) {
+          btn.className = 'scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-euroNavy border-2 border-euroNavy text-xs font-extrabold text-white shadow-sm transition';
+          if (pill) {
+            pill.className = 'scope-pill w-6 h-6 rounded-lg bg-euroYellow text-euroNavy font-black text-[11px] flex items-center justify-center';
+          }
+        } else {
+          btn.className = 'scope-preset-btn flex items-center justify-between py-2.5 px-3 rounded-xl bg-white hover:border-euroNavy border-2 border-slate-200 text-xs font-extrabold text-euroNavy transition';
+          if (pill) {
+            pill.className = 'scope-pill w-6 h-6 rounded-lg bg-slate-100 text-euroNavy font-black text-[11px] flex items-center justify-center';
+          }
+        }
+      });
+    }
+
+    function updateDepthDisplay(mmVal) {
+      const valEl = document.getElementById('remainingDepthValue');
+      const legalEl = document.getElementById('legalStatusText');
+      if (valEl) {
+        valEl.textContent = mmVal.toFixed(1).replace('.', ',') + ' mm';
+      }
+      if (legalEl) {
+        if (mmVal < 1.0) {
+          legalEl.textContent = 'ALERTE : Hors cote légale (< 1,0 mm — Immobilisation)';
+          legalEl.className = 'text-xs font-extrabold text-red-700 mt-1';
+        } else if (mmVal <= 2.0) {
+          legalEl.textContent = 'Seuil critique proche (Dépose / Rechapage imminent)';
+          legalEl.className = 'text-xs font-extrabold text-amber-700 mt-1';
+        } else if (mmVal >= 3.0 && mmVal <= 4.5) {
+          legalEl.textContent = 'Fenêtre optimale Recreusage (Regroovable)';
+          legalEl.className = 'text-xs font-extrabold text-emerald-700 mt-1';
+        } else {
+          legalEl.textContent = 'Conforme Code de la route (R314-1)';
+          legalEl.className = 'text-xs font-extrabold text-emerald-700 mt-1';
+        }
+      }
+    }
+
+    function adjustDepthMm(delta) {
+      const slider = document.getElementById('depthMmSlider');
+      if (!slider) return;
+      const current = parseFloat(slider.value) || 4.8;
+      const next = Math.min(14.0, Math.max(0.5, Math.round((current + delta) * 10) / 10));
+      slider.value = next.toFixed(1);
+      updateDepthDisplay(next);
+      saveFieldDraft();
+    }
+
+    function handleDepthSliderChange() {
+      const slider = document.getElementById('depthMmSlider');
+      if (!slider) return;
+      const val = parseFloat(slider.value) || 4.8;
+      updateDepthDisplay(val);
+      saveFieldDraft();
+    }
+
     function applyDiagnosticProfile(key, resetDepthToDefault) {
       const p = TNPF_PROFILES[key] || TNPF_PROFILES.bavures;
 
@@ -1875,104 +1953,27 @@
         sevBadge.className = `px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider shadow ${p.severityClass}`;
       }
 
-      const titleEl = document.getElementById('patternTitle');
-      const causeEl = document.getElementById('technicalCause');
-      const prestTitleEl = document.getElementById('prestationTitle');
-      const prestDetEl = document.getElementById('prestationDetails');
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
 
-      if (titleEl) titleEl.textContent = p.title;
-      if (causeEl) causeEl.textContent = p.cause;
-      if (prestTitleEl) prestTitleEl.textContent = p.prestation;
-      if (prestDetEl) prestDetEl.textContent = p.prestationDetails;
-
-      const hookEl = document.getElementById('capHook');
-      const capCEl = document.getElementById('capCaracteristique');
-      const capAEl = document.getElementById('capAvantage');
-      const capPEl = document.getElementById('capPreuve');
-
-      if (hookEl) hookEl.textContent = p.capHook;
-      if (capCEl) capCEl.textContent = p.capC;
-      if (capAEl) capAEl.textContent = p.capA;
-      if (capPEl) capPEl.textContent = p.capP;
+      setTxt('patternTitle', p.title);
+      setTxt('technicalCause', p.cause);
+      setTxt('prestationTitle', p.prestation);
+      setTxt('prestationDetails', p.prestationDetails);
+      setTxt('capHook', p.capHook);
+      setTxt('capCaracteristique', p.capC);
+      setTxt('capAvantage', p.capA);
+      setTxt('capPreuve', p.capP);
 
       const depthSlider = document.getElementById('depthMmSlider');
-      if (resetDepthToDefault && depthSlider) {
+      if (depthSlider && resetDepthToDefault) {
         depthSlider.value = p.defaultDepthMm.toFixed(1);
       }
-
-      updateDepthDisplay();
+      const activeDepth = depthSlider ? parseFloat(depthSlider.value) || p.defaultDepthMm : p.defaultDepthMm;
+      updateDepthDisplay(activeDepth);
       updateCalculator();
-    }
-
-    function adjustDepthMm(delta) {
-      const slider = document.getElementById('depthMmSlider');
-      if (!slider) return;
-      let val = parseFloat(slider.value) + delta;
-      val = Math.max(0.5, Math.min(14.0, Math.round(val * 10) / 10));
-      slider.value = val.toFixed(1);
-      updateDepthDisplay();
-      saveFieldDraft();
-    }
-
-    function handleDepthSliderChange() {
-      updateDepthDisplay();
-      saveFieldDraft();
-    }
-
-    function updateDepthDisplay() {
-      const slider = document.getElementById('depthMmSlider');
-      const valEl = document.getElementById('remainingDepthValue');
-      const statusEl = document.getElementById('legalStatusText');
-      if (!slider || !valEl || !statusEl) return;
-
-      const mm = parseFloat(slider.value);
-      valEl.textContent = mm.toFixed(1).replace('.', ',') + ' mm';
-
-      if (mm < 1.0) {
-        statusEl.textContent = 'INFRACTION (< 1,0 mm légal — Art. R314-1)';
-        statusEl.className = 'text-xs font-black text-red-600 mt-1';
-      } else if (mm <= 2.5) {
-        statusEl.textContent = 'Seuil critique — Remplacement / Rechapage urgent';
-        statusEl.className = 'text-xs font-extrabold text-amber-700 mt-1';
-      } else if (mm <= 4.0) {
-        statusEl.textContent = 'Fenêtre idéale Recreusage (+3 à 4 mm)';
-        statusEl.className = 'text-xs font-extrabold text-emerald-700 mt-1';
-      } else {
-        statusEl.textContent = 'Conforme Code de la route (R314-1)';
-        statusEl.className = 'text-xs font-extrabold text-emerald-700 mt-1';
-      }
-    }
-
-    // =========================================================================
-    // CALCULATEUR TCO FLOTTE & CURSEUR LIBRE (1 À 60 PNEUS)
-    // =========================================================================
-    function formatNumberFr(num) {
-      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    }
-
-    function highlightScopeButton(presetId) {
-      document.querySelectorAll('.scope-preset-btn').forEach(btn => {
-        btn.classList.remove('bg-euroNavy', 'border-euroNavy', 'text-white', 'shadow-sm');
-        btn.classList.add('bg-white', 'border-slate-200', 'text-euroNavy');
-        const pill = btn.querySelector('.scope-pill');
-        if (pill) {
-          pill.classList.remove('bg-euroYellow', 'text-euroNavy');
-          pill.classList.add('bg-slate-100', 'text-euroNavy');
-        }
-      });
-
-      if (presetId) {
-        const activeBtn = document.getElementById('scopeBtn-' + presetId);
-        if (activeBtn) {
-          activeBtn.classList.remove('bg-white', 'border-slate-200', 'text-euroNavy');
-          activeBtn.classList.add('bg-euroNavy', 'border-euroNavy', 'text-white', 'shadow-sm');
-          const pill = activeBtn.querySelector('.scope-pill');
-          if (pill) {
-            pill.classList.remove('bg-slate-100');
-            pill.classList.add('bg-euroYellow', 'text-euroNavy');
-          }
-        }
-      }
     }
 
     function selectScopePreset(presetId, tireCount, labelText) {
@@ -2300,6 +2301,7 @@
       restoreFieldDraft();
       highlightScopeButton(activeScopePresetId);
       selectPreset(currentProfileKey);
+      restorePhotoDraft();
       fetchLiveFrenchDieselPrice();
 
       ['clientNameInput', 'plateInput', 'axleSelect'].forEach(id => {
