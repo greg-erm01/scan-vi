@@ -359,6 +359,12 @@
                 </svg>
                 <span id="toggleFlashLabel">Torche : OFF</span>
               </button>
+              <button type="button" onclick="openNativeCameraWithFlash()" class="text-xs font-extrabold bg-euroYellow text-euroNavy px-2.5 py-1 rounded-lg flex items-center gap-1 shadow transition" title="Ouvrir l'appareil photo du téléphone avec son vrai flash">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Appareil + Flash</span>
+              </button>
               <button type="button" onclick="closeInAppCamera(true)" class="text-xs font-bold bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 rounded-lg">Fermer</button>
             </div>
           </div>
@@ -1623,7 +1629,16 @@
       } else {
         isFlashEnabled = false;
         updateTorchButtonUI(false);
-        showToast('Torche non autorisée par Chrome sur ce capteur');
+        showToast('LED bloquée par Android — Appuyez sur « Appareil + Flash »');
+      }
+    }
+
+    function openNativeCameraWithFlash() {
+      closeInAppCamera(true);
+      saveFieldDraft();
+      const nativeCamInput = document.getElementById('cameraInput');
+      if (nativeCamInput) {
+        nativeCamInput.click();
       }
     }
 
