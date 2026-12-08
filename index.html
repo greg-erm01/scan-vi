@@ -1199,6 +1199,15 @@
           audio: false
         });
         activeCameraStream = stream;
+        const videoEl = document.getElementById('cameraVideoFeed');
+        const camBox = document.getElementById('inAppCameraBox');
+        if (videoEl && camBox) {
+          videoEl.srcObject = stream;
+          camBox.classList.remove('hidden');
+          try { await videoEl.play(); } catch (e) {}
+          camBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
         // Always display the flash toggle button when the camera opens and verify torch support
         const flashBtn = document.getElementById('toggleFlashBtn');
         const flashLabel = document.getElementById('toggleFlashLabel');
